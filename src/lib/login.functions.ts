@@ -10,6 +10,14 @@ type LockoutRow = {
   locked_until: string | null;
 };
 
+type LoginLockoutRpc = (
+  functionName: "login_lockout_get" | "login_lockout_record_failure",
+  args: { p_lockout_key: string },
+) => PromiseLike<{
+  data: LockoutRow[] | null;
+  error: { message: string } | null;
+}>;
+
 function validateInput(data: unknown) {
   if (!data || typeof data !== "object") throw new Error("Invalid login request.");
   const value = data as Record<string, unknown>;
@@ -34,8 +42,8 @@ function getLockoutKey(ip: string): string {
   return `admin_password:${hash}`;
 }
 
-async function getLockout(supabaseAdmin: any, lockoutKey: string): Promise<LockoutRow | null> {
-  const { data, error } = await supabaseAdmin.rpc("login_lockout_get", {
+async function getLockout(rpc: LoginLockoutRpc, lockoutKey: string): Promise<LockoutRow | null> {
+  const { data, error } = await rpc("login_lockout_get", {
     p_lockout_key: lockoutKey,
   });
   if (error) {
@@ -45,8 +53,8 @@ async function getLockout(supabaseAdmin: any, lockoutKey: string): Promise<Locko
   return (data?.[0] ?? null) as LockoutRow | null;
 }
 
-async function recordFailure(supabaseAdmin: any, lockoutKey: string) {
-  const { data, error } = await supabaseAdmin.rpc("login_lockout_record_failure", {
+async function recordFailure(rpc: LoginLockoutRpc, lockoutKey: string) {
+  const { data, error } = await rpc("login_lockout_record_failure", {
     p_lockout_key: lockoutKey,
   });
   if (error) {
@@ -64,7 +72,8 @@ export const getLoginLockout = createServerFn({ method: "POST" })
   .handler(async () => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const lockoutKey = getLockoutKey(getClientIp());
-    const row = await getLockout(supabaseAdmin, lockoutKey);
+    const lockoutRpc = supabaseAdmin.rpc as unknown as LoginLockoutRpc;
+    const row = await getLockout(lockoutRpc, lockoutKey);
     const lockedUntil = row?.locked_until ?? null;
     const locked = !!lockedUntil && new Date(lockedUntil).getTime() > Date.now();
 
@@ -90,7 +99,8 @@ export const loginWithProtection = createServerFn({ method: "POST" })
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const lockRow = await getLockout(supabaseAdmin, lockoutKey);
+    const lockoutRpc = supabaseAdmin.rpc as unknown as LoginLockoutRpc;
+    const lockRow = await getLockout(lockoutRpc, lockoutKey);
 
     if (lockRow?.locked_until && new Date(lockRow.locked_until).getTime() > Date.now()) {
       return {
@@ -126,7 +136,7 @@ export const loginWithProtection = createServerFn({ method: "POST" })
     if (authError || !authData.user || !authData.session) {
       // Count every failed credential pair (unknown email or wrong password) in
       // the same per-IP counter. Fail closed if the counter cannot be persisted.
-      const failureRow = await recordFailure(supabaseAdmin, lockoutKey);
+      const failureRow = await recordFailure(lockoutRpc, lockoutKey);
 
       const lockedUntil = failureRow?.locked_until ?? null;
       const locked = !!lockedUntil && new Date(lockedUntil).getTime() > Date.now();
