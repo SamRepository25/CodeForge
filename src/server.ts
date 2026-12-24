@@ -36,7 +36,7 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
   const message = error instanceof Error ? error.message : String(error);
   const normalizedMessage = message.toLowerCase();
 
-  if (/\\b(forbidden|access denied|not authorized)\\b/.test(normalizedMessage)) {
+  if (/\b(forbidden|access denied|not authorized)\b/.test(normalizedMessage)) {
     return new Response(renderForbiddenPage(), {
       status: 403,
       headers: {
@@ -46,7 +46,7 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
     });
   }
 
-  if (/\\b(rate.?limit|too many requests)\\b/.test(normalizedMessage)) {
+  if (/\b(rate.?limit|too many requests)\b/.test(normalizedMessage)) {
     return new Response(renderRateLimitPage(), {
       status: 429,
       headers: {
