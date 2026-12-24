@@ -582,6 +582,37 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      login_lockout_get: { Args: { p_lockout_key: string }; Returns: { failed_attempts: number; locked_until: string | null }[] }
+      mfa_lockout_get: { Args: { p_user_id: string }; Returns: { failed_attempts: number; locked_until: string | null }[] }
+      login_lockout_record_failure: { Args: { p_lockout_key: string }; Returns: { failed_attempts: number; locked_until: string | null }[] }
+      mfa_lockout_record_failure: { Args: { p_user_id: string }; Returns: { failed_attempts: number; locked_until: string | null }[] }
+      login_lockout_clear: { Args: { p_lockout_key: string }; Returns: undefined }
+      mfa_lockout_clear: { Args: { p_user_id: string }; Returns: undefined }
+      admin_register_session: {
+        Args: {
+          p_session_id: string
+          p_user_agent: string
+          p_device_type: string
+          p_browser: string
+          p_operating_system: string
+        }
+        Returns: boolean
+      }
+      admin_touch_session: { Args: { p_session_id: string }; Returns: boolean }
+      admin_revoke_session: { Args: { p_session_id: string }; Returns: boolean }
+      admin_list_sessions: {
+        Args: never
+        Returns: {
+          session_id: string
+          device_type: string
+          browser: string
+          operating_system: string
+          user_agent: string
+          created_at: string
+          last_seen_at: string
+          is_current: boolean
+        }[]
+      }
       get_post_like_count: { Args: { _post_id: string }; Returns: number }
       increment_post_views: { Args: { p_post_id: string }; Returns: number }
       submit_contact_message: {

@@ -8,14 +8,6 @@ type LockoutRow = {
   locked_until: string | null;
 };
 
-type MfaLockoutRpc = (
-  functionName: "mfa_lockout_get" | "mfa_lockout_record_failure" | "mfa_lockout_clear",
-  args: { p_user_id: string },
-) => PromiseLike<{
-  data: LockoutRow[] | null;
-  error: { message: string } | null;
-}>;
-
 function validateInput(data: unknown) {
   if (!data || typeof data !== "object") throw new Error("Invalid MFA request.");
   const value = data as Record<string, unknown>;
@@ -44,8 +36,7 @@ export const getMfaLockout = createServerFn({ method: "POST" })
   .inputValidator(validateInput)
   .handler(async ({ data }) => {
     const { supabaseAdmin, user } = await getAdminUser(data.accessToken);
-    const mfaRpc = supabaseAdmin.rpc as unknown as MfaLockoutRpc;
-    const { data: rows, error } = await mfaRpc("mfa_lockout_get", {
+    const { data: rows, error } = await supabaseAdmin.rpc("mfa_lockout_get", {
       p_user_id: user.id,
     });
     if (error) {
@@ -68,8 +59,7 @@ export const recordMfaFailure = createServerFn({ method: "POST" })
   .inputValidator(validateInput)
   .handler(async ({ data }) => {
     const { supabaseAdmin, user } = await getAdminUser(data.accessToken);
-    const mfaRpc = supabaseAdmin.rpc as unknown as MfaLockoutRpc;
-    const { data: failureRows, error } = await mfaRpc("mfa_lockout_record_failure", {
+    const { data: failureRows, error } = await supabaseAdmin.rpc("mfa_lockout_record_failure", {
       p_user_id: user.id,
     });
     if (error) {
@@ -96,8 +86,7 @@ export const clearMfaLockout = createServerFn({ method: "POST" })
   .inputValidator(validateInput)
   .handler(async ({ data }) => {
     const { supabaseAdmin, user } = await getAdminUser(data.accessToken);
-    const mfaRpc = supabaseAdmin.rpc as unknown as MfaLockoutRpc;
-    const { error } = await mfaRpc("mfa_lockout_clear", {
+    const { error } = await supabaseAdmin.rpc("mfa_lockout_clear", {
       p_user_id: user.id,
     });
     if (error) console.error("[mfa] lockout clear failed", error);

@@ -26,6 +26,7 @@ import { PrivacyBlur } from "@/components/PrivacyBlur";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
   beforeLoad: async () => {
     // 1. Require a valid session. getUser() performs a network check against
     // Supabase Auth, so revoked remote sessions are not treated as valid.

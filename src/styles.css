@@ -378,3 +378,25 @@ svg {
     text-shadow: none;
   }
 }
+
+:where(a, button, input, textarea, select):focus-visible {
+  outline: 2px solid #8b5cf6;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  /* Stop movement, but keep colour and fade feedback and loading spinners. */
+  * {
+    transition-property: color, background-color, border-color, opacity, box-shadow !important;
+  }
+  .animate-pulse,
+  .animate-ping,
+  .animate-bounce,
+  .float-slow,
+  .shimmer::after {
+    animation: none !important;
+  }
+}

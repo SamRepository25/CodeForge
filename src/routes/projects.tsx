@@ -53,7 +53,15 @@ function Projects() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Partial<Project>>(EMPTY);
 
-  const { data: projects = [], isLoading } = useQuery({
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("All");
+
+  const {
+    data: projects = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ["projects", "all"],
     queryFn: async () => {
       const { data, error } = await supabase.from("projects").select("*").order("order_index");
@@ -61,6 +69,15 @@ function Projects() {
       return (data ?? []) as Project[];
     },
   });
+
+  const categories = ["All", ...new Set(projects.flatMap((p) => (p.category ? [p.category] : [])))];
+  const activeCategory = categories.includes(category) ? category : "All";
+  const term = search.trim().toLowerCase();
+  const visible = projects.filter(
+    (p) =>
+      (activeCategory === "All" || p.category === activeCategory) &&
+      [p.title, p.description, ...(p.tags ?? [])].join(" ").toLowerCase().includes(term),
+  );
 
   const refresh = () => qc.invalidateQueries({ queryKey: ["projects"] });
 
@@ -190,14 +207,52 @@ function Projects() {
           </div>
         )}
 
+        <div role="group" aria-label="Filter projects" className="mt-10 flex flex-wrap items-center gap-3">
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search projects"
+            aria-label="Search projects"
+            className="w-full rounded-xl border border-border/60 bg-card/60 px-4 py-2 text-base focus:border-violet/60 sm:w-72 sm:text-sm"
+          />
+          {categories.length > 1 &&
+            categories.map((c) => (
+              <button
+                key={c}
+                type="button"
+                aria-pressed={c === activeCategory}
+                onClick={() => setCategory(c)}
+                className={`min-h-11 max-w-full rounded-2xl border px-4 py-2 text-left text-sm [overflow-wrap:anywhere] ${c === activeCategory ? "border-violet bg-violet/20" : "border-border/60 text-muted-foreground"}`}
+              >
+                {c}
+              </button>
+            ))}
+        </div>
+
+        <p role="status" className="sr-only">
+          {isLoading || isError ? "" : `${visible.length} projects shown`}
+        </p>
+
         {/* Grid */}
         {isLoading ? (
           <div className="mt-12 grid gap-6 sm:grid-cols-2">
             {Array.from({ length: 4 }).map((_, i) => <div key={i} className="glass h-56 rounded-2xl animate-pulse" />)}
           </div>
+        ) : isError ? (
+          <div role="alert" className="mt-12 glass rounded-2xl p-8 text-center">
+            <p>Projects could not be loaded. Check your connection and try again.</p>
+            <button type="button" onClick={() => void refetch()} className="mt-4 rounded-xl border border-border/60 px-4 py-2 text-sm">
+              Try again
+            </button>
+          </div>
+        ) : visible.length === 0 ? (
+          <p className="mt-12 text-muted-foreground">
+            {projects.length ? "No projects match. Try another search or category." : "No projects yet."}
+          </p>
         ) : (
           <div className="mt-12 grid gap-6 sm:grid-cols-2">
-            {projects.map((p, i) => (
+            {visible.map((p, i) => (
               <motion.div
                 key={p.id}
                 initial={{ opacity: 0, y: 20 }}

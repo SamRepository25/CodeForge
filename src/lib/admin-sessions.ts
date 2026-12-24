@@ -11,11 +11,6 @@ export type AdminSession = {
   is_current: boolean;
 };
 
-const rpc = (
-  fn: string,
-  args?: Record<string, unknown>,
-) => supabase.rpc(fn, args);
-
 function detectDeviceType(userAgent: string) {
   if (/iPad|Tablet/i.test(userAgent)) return "Tablet";
   if (/Mobile|Android|iPhone|iPod/i.test(userAgent)) return "Mobile";
@@ -54,7 +49,7 @@ export async function registerCurrentAdminSession() {
   if (!sessionId) return false;
 
   const userAgent = typeof navigator === "undefined" ? "" : navigator.userAgent;
-  const { data, error } = await rpc("admin_register_session", {
+  const { data, error } = await supabase.rpc("admin_register_session", {
     p_session_id: sessionId,
     p_user_agent: userAgent,
     p_device_type: detectDeviceType(userAgent),
@@ -68,20 +63,20 @@ export async function registerCurrentAdminSession() {
 export async function touchCurrentAdminSession() {
   const sessionId = await getCurrentSessionId();
   if (!sessionId) return false;
-  const { data, error } = await rpc("admin_touch_session", {
+  const { data, error } = await supabase.rpc("admin_touch_session", {
     p_session_id: sessionId,
   });
   return !error && data === true;
 }
 
 export async function listAdminSessions() {
-  const { data, error } = await rpc("admin_list_sessions");
+  const { data, error } = await supabase.rpc("admin_list_sessions");
   if (error) throw new Error(error.message);
-  return (Array.isArray(data) ? data : []) as AdminSession[];
+  return (data ?? []) as AdminSession[];
 }
 
 export async function revokeAdminSession(sessionId: string) {
-  const { data, error } = await rpc("admin_revoke_session", {
+  const { data, error } = await supabase.rpc("admin_revoke_session", {
     p_session_id: sessionId,
   });
   if (error) throw new Error(error.message);

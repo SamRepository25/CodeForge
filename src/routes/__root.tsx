@@ -1,9 +1,11 @@
+import { MotionConfig } from "framer-motion";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
   Link,
   createRootRouteWithContext,
   useRouter,
+  type ErrorComponentProps,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -35,7 +37,7 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   return (
@@ -133,7 +135,9 @@ function RootComponent() {
       <AuthProvider>
         <EditModeProvider>
           <MaintenanceGate>
-            <Outlet />
+            <MotionConfig reducedMotion="user">
+              <Outlet />
+            </MotionConfig>
           </MaintenanceGate>
           <Toaster richColors theme="dark" />
           <Analytics />
