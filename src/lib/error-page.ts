@@ -102,3 +102,20 @@ export function renderMaintenancePage() {
   </body>
 </html>`;
 }
+
+
+export function renderForbiddenPage() {
+  return renderStatusPage({
+    title: "403 — Access forbidden | CodeForge",
+    heading: "403 — Access forbidden",
+    message: "You don't have permission to access this resource. If you believe this is a mistake, contact the site administrator.",
+  });
+}
+
+export function renderRateLimitPage() {
+  return renderStatusPage({
+    title: "429 — Too many requests | CodeForge",
+    heading: "429 — Too many requests",
+    message: "You've made too many requests in a short period. Please wait a moment before trying again.",
+  });
+}
