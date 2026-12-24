@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { ArrowRight, BookOpen, Code2, Cpu, FileText, Github, GraduationCap, Layers, Linkedin, MessageSquareCode, Network, Rocket, ShieldCheck, Sparkles, Wand2 } from "lucide-react";
+import { ArrowRight, BookOpen, Code2, Cpu, Github, GraduationCap, Layers, Linkedin, Network, Rocket, ShieldCheck, Sparkles } from "lucide-react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -101,17 +101,17 @@ function Home() {
 
   return (
     <SiteLayout>
-      <section className="relative overflow-hidden pt-20 pb-28">
+      <section className="relative isolate overflow-hidden pt-16 pb-20 md:pt-20 md:pb-24">
         <div className="absolute inset-0 grid-bg" aria-hidden />
         <div className="relative mx-auto max-w-7xl px-4">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="mx-auto max-w-4xl text-center">
-            <div className="mx-auto inline-flex items-center gap-2 rounded-full glass px-3 py-1.5 text-xs font-medium">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="mx-auto max-w-5xl text-center">
+            <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-medium shadow-lg shadow-black/10 backdrop-blur-xl">
               <Sparkles className="h-3.5 w-3.5 text-violet" />
               <span className="text-muted-foreground">CSE Student • Developer • Builder</span>
             </div>
-            <h1 className="mt-6 font-display text-5xl font-bold leading-[1.05] tracking-tight md:text-7xl">
+            <h1 className="mt-7 font-display text-5xl font-bold leading-[1.04] tracking-tight sm:text-6xl md:text-7xl lg:text-8xl">
               {editMode ? (
-                <EditableText value={s.hero_title ?? "Build, learn, and share."} onSave={(v) => saveSetting("hero_title", v)} as="span" className="font-display text-5xl font-bold leading-[1.05] tracking-tight md:text-7xl" />
+                <EditableText value={s.hero_title ?? "Build, learn, and share."} onSave={(v) => saveSetting("hero_title", v)} as="span" className="font-display text-5xl font-bold leading-[1.04] tracking-tight sm:text-6xl md:text-7xl lg:text-8xl" />
               ) : (() => {
                 const title = s.hero_title ?? "Build, learn, and share.";
                 const spaceIdx = title.indexOf(" ");
@@ -120,28 +120,28 @@ function Home() {
                 return <><span className="gradient-text">{first}</span>{rest}</>;
               })()}
             </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-balance text-lg text-muted-foreground">
+            <p className="mx-auto mt-7 max-w-3xl text-balance text-base leading-8 text-muted-foreground sm:text-lg md:text-xl">
               <EditableText value={s.hero_description ?? "A personal space for projects, experiments, technical notes, and the things I'm learning along the way."} onSave={(v) => saveSetting("hero_description", v)} as="span" multiline />
             </p>
-            <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-              <Button asChild size="lg" className="rounded-xl bg-gradient-to-r from-violet to-electric text-white shadow-lg shadow-violet/30 hover:opacity-95">
+            <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+              <Button asChild size="lg" className="rounded-xl bg-gradient-to-r from-violet to-electric text-white shadow-lg shadow-violet/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-violet/30">
                 <Link to="/projects">See what I've built <ArrowRight className="ml-1.5 h-4 w-4" /></Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="rounded-xl"><Link to="/about">A little about me</Link></Button>
             </div>
-            <div className="mx-auto mt-10 flex max-w-2xl flex-wrap items-center justify-center gap-x-7 gap-y-3 text-xs text-muted-foreground">
+            <div className="mx-auto mt-10 flex max-w-3xl flex-wrap items-center justify-center gap-x-7 gap-y-3 text-xs text-muted-foreground">
               <span className="inline-flex items-center gap-1.5"><Code2 className="h-3.5 w-3.5 text-electric" />Software development</span><span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-electric" />Cybersecurity</span><span className="inline-flex items-center gap-1.5"><Network className="h-3.5 w-3.5 text-electric" />Networking</span><span className="inline-flex items-center gap-1.5"><GraduationCap className="h-3.5 w-3.5 text-electric" />Always learning</span>
             </div>
           </motion.div>
 
-          <motion.div initial={{ opacity: 0, y: 25 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mx-auto mt-20 grid max-w-5xl gap-4 md:grid-cols-3">
+          <motion.div initial={{ opacity: 0, y: 25 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mx-auto mt-16 grid max-w-5xl gap-4 md:mt-20 md:grid-cols-3">
             {[
               { title: "Build", text: "Useful projects that solve a real problem or teach me something new.", icon: Code2 },
               { title: "Learn", text: "Python, networking, cybersecurity, and the fundamentals behind the tools I use.", icon: Layers },
               { title: "Share", text: "Technical notes and practical write-ups from things I've actually worked through.", icon: BookOpen },
             ].map((item) => (
-              <div key={item.title} className="glass rounded-2xl p-6 text-left">
-                <item.icon className="h-5 w-5 text-electric" />
+              <div key={item.title} className="glass group rounded-2xl p-6 text-left transition-all duration-300 hover:-translate-y-1 hover:border-electric/25 hover:bg-white/[0.06] hover:shadow-xl hover:shadow-black/10">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-electric/15 bg-electric/10 transition-colors group-hover:bg-electric/15"><item.icon className="h-5 w-5 text-electric" /></div>
                 <h2 className="mt-4 font-display text-lg font-semibold">{item.title}</h2>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.text}</p>
               </div>
@@ -150,13 +150,13 @@ function Home() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-20">
+      <section className="mx-auto max-w-7xl px-4 py-16 md:py-20">
         <SectionHeading eyebrow="Selected work" title="Projects I'm proud of" cta={{ to: "/projects", label: "All projects" }} />
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
+        <div className="mt-8 grid gap-5 md:mt-10 md:grid-cols-3">
           {(featuredProjects.data ?? []).map((p, i) => (
-            <motion.div key={p.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }} className="group glass relative flex h-full flex-col rounded-2xl p-6 transition hover:-translate-y-1">
+            <motion.div key={p.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }} className="group glass relative flex h-full flex-col overflow-hidden rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:border-electric/25 hover:shadow-xl hover:shadow-violet/10">
               <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet to-transparent opacity-40" />
-              <div className="mb-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-white/5 px-2.5 py-1 text-[10px] uppercase tracking-wider text-muted-foreground">{p.category}</div>
+              <div className="mb-4 inline-flex w-fit items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{p.category}</div>
               <h3 className="font-display text-xl font-semibold">{p.title}</h3>
               <p className="mt-2 line-clamp-3 text-sm leading-6 text-muted-foreground">{p.description}</p>
               <div className="mt-4 flex flex-wrap gap-1.5">{(p.tags ?? []).map((t: string) => <span key={t} className="rounded-md border border-border/60 px-2 py-0.5 text-[10px] font-mono text-muted-foreground">{t}</span>)}</div>
@@ -171,7 +171,7 @@ function Home() {
         <SectionHeading eyebrow="Writing" title="Notes from the journey" cta={{ to: "/blogs", label: "Read all posts" }} />
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {posts.data && posts.data.length > 0 ? posts.data.map((p, i) => (
-            <motion.div key={p.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }} className="glass rounded-2xl p-6">
+            <motion.div key={p.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }} className="glass group rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:border-electric/25 hover:shadow-xl hover:shadow-violet/10">
               <div className="text-[10px] uppercase tracking-wider text-electric">{p.category ?? "Article"}</div>
               <h3 className="mt-2 font-display text-lg font-semibold"><Link to="/blogs/$slug" params={{ slug: p.slug }} className="hover:gradient-text">{p.title}</Link></h3>
               <p className="mt-2 line-clamp-3 text-sm leading-6 text-muted-foreground">{p.excerpt}</p>
@@ -189,7 +189,7 @@ function Home() {
             { title: "Backend & Data", icon: Code2, items: ["Python", "Flask", "Supabase", "PostgreSQL", "REST APIs"] },
             { title: "Developer Tools", icon: Cpu, items: ["Git", "GitHub", "VS Code", "Linux", "Vercel"] },
           ].map((g) => (
-            <div key={g.title} className="glass gradient-border rounded-2xl p-6">
+            <div key={g.title} className="glass gradient-border rounded-2xl p-6 transition-transform duration-300 hover:-translate-y-1">
               <div className="flex items-center gap-2"><g.icon className="h-4 w-4 text-electric" /><h3 className="font-display text-base font-semibold">{g.title}</h3></div>
               <ul className="mt-4 flex flex-wrap gap-2">{g.items.map((it) => <li key={it} className="rounded-md bg-white/5 px-2.5 py-1 text-xs font-mono">{it}</li>)}</ul>
             </div>
@@ -198,7 +198,7 @@ function Home() {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-20">
-        <div className="glass-strong gradient-border relative overflow-hidden rounded-3xl p-10 text-center md:p-16">
+        <div className="glass-strong gradient-border relative overflow-hidden rounded-3xl p-8 text-center shadow-2xl shadow-violet/10 sm:p-10 md:p-16">
           <div className="absolute -top-32 left-1/2 h-72 w-[40rem] -translate-x-1/2 rounded-full bg-violet/30 blur-[120px]" aria-hidden />
           <div className="relative">
             <Rocket className="mx-auto mb-4 h-8 w-8 text-electric" />
@@ -217,5 +217,5 @@ function Home() {
 }
 
 function SectionHeading({ eyebrow, title, cta }: { eyebrow: string; title: string; cta?: { to: string; label: string } }) {
-  return <div className="flex flex-wrap items-end justify-between gap-4"><div><div className="text-xs uppercase tracking-[0.18em] text-electric">{eyebrow}</div><h2 className="mt-2 font-display text-3xl font-bold md:text-4xl">{title}</h2></div>{cta && <Link to={cta.to} className="group inline-flex items-center gap-1 rounded-lg border border-border/60 bg-white/5 px-3 py-1.5 text-sm hover:border-violet/60">{cta.label} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" /></Link>}</div>;
+  return <div className="flex flex-wrap items-end justify-between gap-4"><div><div className="text-xs uppercase tracking-[0.18em] text-electric">{eyebrow}</div><h2 className="mt-2 font-display text-3xl font-bold tracking-tight md:text-4xl">{title}</h2></div>{cta && <Link to={cta.to} className="group inline-flex items-center gap-1 rounded-lg border border-border/60 bg-white/5 px-3 py-1.5 text-sm hover:border-violet/60">{cta.label} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" /></Link>}</div>;
 }
