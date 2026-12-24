@@ -106,7 +106,7 @@ const post = useQuery({
   queryFn: async () => {
     const { data, error } = await supabase
       .from("posts")
-      .select("*")
+      .select("*, profiles(display_name, username)")
       .eq("slug", slug)
       .eq("published", true)
       .maybeSingle();
