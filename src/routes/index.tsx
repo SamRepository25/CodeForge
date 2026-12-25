@@ -108,6 +108,54 @@ function Home() {
     <SiteLayout>
       <section className="relative isolate overflow-hidden pt-16 pb-20 md:pt-20 md:pb-24">
         <div className="absolute inset-0 grid-bg" aria-hidden />
+        <div className="cyber-doodle-layer" aria-hidden="true">
+          <svg viewBox="0 0 1440 720" preserveAspectRatio="xMidYMid slice" focusable="false">
+            <g className="doodle-line doodle-faint">
+              <path d="M0 150 H118 Q142 150 142 174 V222 H205 M0 560 H88 Q112 560 112 536 V490 H172" />
+              <path d="M1440 128 H1320 Q1296 128 1296 152 V198 H1235 M1440 570 H1350 Q1326 570 1326 546 V500 H1268" />
+              <path d="M190 0 V86 Q190 110 214 110 H272 M1215 0 V78 Q1215 102 1191 102 H1130" />
+              <path d="M310 650 H370 Q394 650 394 626 V602 M1090 720 V656 Q1090 632 1066 632 H1010" />
+              <path d="M142 222 l8 -8 m-8 8 l8 8 M1296 198 l-8 -8 m8 8 l-8 8 M112 536 l8 -8 m-8 8 l8 8 M1326 546 l-8 -8 m8 8 l-8 8" />
+              <circle cx="142" cy="174" r="3" /><circle cx="1296" cy="152" r="3" />
+              <circle cx="112" cy="536" r="3" /><circle cx="1326" cy="546" r="3" />
+              <circle cx="214" cy="110" r="3" /><circle cx="1191" cy="102" r="3" />
+            </g>
+            <g className="doodle-line" transform="translate(92 286)">
+              <path d="M0 -42 L34 -29 V-2 C34 22 18 38 0 48 C-18 38 -34 22 -34 -2 V-29 Z" />
+              <path d="M-15 0 l10 10 21 -23" />
+              <path className="doodle-faint" d="M-50 -54 L-62 -54 L-62 54 L-50 54 M50 -54 L62 -54 L62 54 L50 54" />
+            </g>
+            <g className="doodle-line doodle-mobile-hide" transform="translate(1320 300)">
+              <rect x="-34" y="-27" width="68" height="54" rx="7" />
+              <path d="M-34 -10 H34 M-19 -18 h3 M-9 -18 h3 M-15 2 l-8 7 8 7 M2 2 l8 7 -8 7 M-2 22 h18" />
+              <path className="doodle-faint" d="M-52 -43 h-10 v86 h10 M52 -43 h10 v86 h-10" />
+            </g>
+            <g className="doodle-line doodle-mobile-hide" transform="translate(1170 525)">
+              <rect x="-27" y="-19" width="54" height="42" rx="6" />
+              <path d="M-16 -19 v-10 a16 16 0 0 1 32 0 v10 M0 -2 v11 M-5 -2 a5 5 0 1 0 10 0 a5 5 0 0 0 -10 0" />
+            </g>
+            <g className="doodle-line doodle-faint" transform="translate(270 560)">
+              <path d="M0 28 C-35 28 -42 1 -35 -20 C-28 -42 2 -48 22 -32 C40 -18 39 11 20 25 M-13 15 C-28 5 -22 -17 -8 -22 C7 -28 22 -15 18 1 C15 13 7 17 0 16 M-1 3 C-4 -5 3 -11 9 -7 C14 -3 10 5 6 8" />
+            </g>
+            <g className="doodle-line doodle-mobile-hide" transform="translate(1050 130)">
+              <path d="M-42 0 H-12 M12 0 H42 M0 -42 V-12 M0 12 V42" />
+              <circle r="12" /><circle r="3" />
+              <path d="M-30 -30 l10 10 M30 -30 L20 -20 M-30 30 l10 -10 M30 30 L20 20" />
+            </g>
+            <g className="doodle-label">
+              <text x="34" y="118">[ SECURE BY DESIGN ]</text>
+              <text x="1160" y="78">0x01 / NETWORK</text>
+              <text x="116" y="640">AUTH :: VERIFIED</text>
+              <text x="1190" y="630">SYS_READY //</text>
+              <text x="430" y="78" className="doodle-mobile-hide">010010 / 101101 / 001011</text>
+            </g>
+            <g className="doodle-line doodle-faint">
+              <path d="M420 170 h38 v-18 h26 M980 430 h-34 v18 h-28 M620 620 v-24 h30" />
+              <circle cx="484" cy="152" r="2.5" /><circle cx="918" cy="448" r="2.5" /><circle cx="650" cy="596" r="2.5" />
+              <path d="M520 100 l6 -6 6 6 -6 6 Z M900 600 l6 -6 6 6 -6 6 Z M360 390 l5 -5 5 5 -5 5 Z" />
+            </g>
+          </svg>
+        </div>
         <div className="relative mx-auto max-w-7xl px-4">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="mx-auto max-w-6xl text-left">
             <div className="inline-flex items-center gap-2 rounded-full border border-electric/20 bg-electric/[0.07] px-4 py-2 text-xs font-medium text-foreground shadow-lg shadow-black/10 backdrop-blur-xl">
