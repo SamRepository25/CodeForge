@@ -79,7 +79,11 @@ export const submitContactForm = createServerFn({ method: "POST" })
     const honeypot = String(data.get("company") ?? "");
     if (honeypot.trim().length > 0) {
       // Silently "succeed" so the bot doesn't learn its submission was rejected.
-      return { success: true };
+      return {
+      success: true,
+      attachmentWarning: failedAttachments.length > 0,
+      failedAttachmentNames: failedAttachments,
+    };
     }
     const formLoadedAt = Number(data.get("formLoadedAt") ?? 0);
     if (!formLoadedAt || Date.now() - formLoadedAt < MIN_SUBMIT_MS) {
@@ -148,6 +152,8 @@ export const submitContactForm = createServerFn({ method: "POST" })
     }
 
     // -- upload attachments ----------------------------------------------------------
+    const failedAttachments: string[] = [];
+    let uploadedAttachmentCount = 0;
     for (const { file, buffer, mime } of validatedFiles) {
       const ext = fileExt(file.name);
       const storagePath = `${inserted.id}/${randomUUID()}${ext ? `.${ext}` : ""}`;
@@ -156,7 +162,8 @@ export const submitContactForm = createServerFn({ method: "POST" })
         .upload(storagePath, buffer, { contentType: mime, upsert: false });
       if (uploadError) {
         console.error("[contact] attachment upload failed", uploadError);
-        continue; // don't fail the whole submission over one bad attachment
+        failedAttachments.push(file.name);
+        continue;
       }
       const { error: attachmentInsertError } = await supabaseAdmin
         .from("contact_attachments")
@@ -170,8 +177,10 @@ export const submitContactForm = createServerFn({ method: "POST" })
       if (attachmentInsertError) {
         console.error("[contact] attachment metadata insert failed", attachmentInsertError);
         await supabaseAdmin.storage.from("contact-attachments").remove([storagePath]);
-        throw new Error("Couldn't save your attachment. Please try again.");
+        failedAttachments.push(file.name);
+        continue;
       }
+      uploadedAttachmentCount += 1;
     }
 
     // -- notify (best-effort) --------------------------------------------------------
@@ -182,7 +191,7 @@ export const submitContactForm = createServerFn({ method: "POST" })
         email,
         subject,
         message,
-        attachmentCount: validatedFiles.length,
+        attachmentCount: uploadedAttachmentCount,
       });
     } catch (e) {
       console.error("[contact] notification email failed", e);
