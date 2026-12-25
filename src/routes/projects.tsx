@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { Github, ExternalLink, Plus, Trash, Edit, Check, X } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -39,10 +39,12 @@ type Project = {
   featured: boolean;
   order_index: number;
   slug: string;
+  long_description?: string | null;
+  image_url?: string | null;
 };
 
 const EMPTY: Partial<Project> = {
-  title: "", category: "", description: "", tags: [],
+  title: "", category: "", description: "", long_description: "", image_url: "", tags: [],
   github_url: "", live_url: "", coming_soon: true, featured: false, order_index: 99,
 };
 
@@ -91,6 +93,8 @@ function Projects() {
       title: draft.title!,
       category: draft.category ?? null,
       description: draft.description!,
+      long_description: draft.long_description || null,
+      image_url: draft.image_url || null,
       tags: typeof draft.tags === "string"
         ? (draft.tags as string).split(",").map((t) => t.trim()).filter(Boolean)
         : (draft.tags ?? []),
@@ -132,8 +136,8 @@ function Projects() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-3xl">
             <div className="text-xs uppercase tracking-[0.18em] text-electric">Portfolio</div>
-            <h1 className="mt-2 font-display text-5xl font-bold tracking-tight md:text-6xl">Projects & case studies</h1>
-            <p className="mt-4 text-lg text-muted-foreground">A curated portfolio of web applications, AI-powered tools, and software solutions built with modern technologies and best development practices.</p>
+            <h1 className="editorial-display mt-2 text-5xl leading-tight text-foreground md:text-6xl">Projects & case studies</h1>
+            <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">Selected work, the problems behind it, and the lessons learned while building practical software and security tools.</p>
           </div>
           {editMode && (
             <button
@@ -155,6 +159,7 @@ function Projects() {
                 { label: "Category", key: "category", type: "text" },
                 { label: "GitHub URL", key: "github_url", type: "url" },
                 { label: "Live URL", key: "live_url", type: "url" },
+                { label: "Project screenshot URL", key: "image_url", type: "url" },
                 { label: "Order Index", key: "order_index", type: "number" },
               ].map(({ label, key, type }) => (
                 <div key={key}>
@@ -184,6 +189,11 @@ function Projects() {
                   rows={3}
                   className="w-full resize-none rounded-xl border border-border/60 bg-card/60 px-3 py-2 text-sm outline-none focus:border-violet/60 focus:ring-1 focus:ring-violet/30"
                 />
+              </div>
+              <div className="md:col-span-2">
+                <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Case study details (Markdown supported)</label>
+                <textarea value={draft.long_description ?? ""} onChange={(e) => setDraft((d) => ({ ...d, long_description: e.target.value }))} rows={8} placeholder={"## The problem\nDescribe the problem this project addresses.\n\n## The solution\nExplain what you built and how it works.\n\n## What I learned\nShare key technical lessons."} className="w-full resize-y rounded-xl border border-border/60 bg-card/60 px-3 py-2 text-sm outline-none focus:border-violet/60 focus:ring-1 focus:ring-violet/30" />
+                <p className="mt-1 text-xs text-muted-foreground">Use the headings above to create a complete project case study.</p>
               </div>
               <div className="flex items-center gap-6">
                 <label className="flex cursor-pointer items-center gap-2 text-sm">
@@ -274,7 +284,7 @@ function Projects() {
                   </div>
                 )}
 
-                <div className="mb-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-white/5 px-2.5 py-1 text-[10px] uppercase tracking-wider text-muted-foreground">
+                {p.image_url && <img src={p.image_url} alt={p.title + " project screenshot"} loading="lazy" className="mb-5 aspect-video w-full rounded-xl border border-border/70 object-cover" />}\n                <div className="mb-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-white/5 px-2.5 py-1 text-xs uppercase tracking-wider text-muted-foreground">
                   {p.category ?? "Project"}
                   {editMode && p.featured && <span className="ml-1 text-electric">★</span>}
                 </div>
@@ -285,13 +295,14 @@ function Projects() {
                     <span key={t} className="rounded-md border border-border/60 px-2 py-0.5 text-[10px] font-mono text-muted-foreground">{t}</span>
                   ))}
                 </div>
-                <div className="mt-5 flex items-center gap-3">
+                <div className="mt-5 flex flex-wrap items-center gap-4">
+  <Link to="/projects/$slug" params={{ slug: p.slug }} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-electric hover:text-accent">Read case study <ExternalLink className="h-4 w-4" /></Link>
   {p.github_url && (
     <a
       href={p.github_url}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex items-center gap-1.5 text-sm font-medium text-electric transition hover:opacity-80"
+      className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-electric transition hover:opacity-80"
     >
       <Github className="h-4 w-4" />
       GitHub
@@ -303,7 +314,7 @@ function Projects() {
       href={p.live_url}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex items-center gap-1.5 text-sm font-medium text-electric transition hover:opacity-80"
+      className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-electric transition hover:opacity-80"
     >
       <ExternalLink className="h-4 w-4" />
       Live Demo
