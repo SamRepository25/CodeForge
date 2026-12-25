@@ -111,7 +111,7 @@ function Home() {
         <div className="relative mx-auto max-w-7xl px-4">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="mx-auto max-w-6xl text-left">
             <div className="inline-flex items-center gap-2 rounded-full border border-electric/20 bg-electric/[0.07] px-4 py-2 text-xs font-medium text-foreground shadow-lg shadow-black/10 backdrop-blur-xl">
-              <Sparkles className="h-3.5 w-3.5 text-violet" />
+              <Sparkles className="h-3.5 w-3.5 text-electric" />
               <span className="text-muted-foreground">CSE Student • Developer • Builder</span>
             </div>
             <h1 className="mt-7 max-w-4xl font-display text-5xl font-bold leading-[1.04] tracking-tight sm:text-6xl md:text-7xl lg:text-8xl">
@@ -129,7 +129,7 @@ function Home() {
               <EditableText value={s.hero_description ?? "A personal space for projects, experiments, technical notes, and the things I'm learning along the way."} onSave={(v) => saveSetting("hero_description", v)} as="span" multiline />
             </p>
             <div className="mt-10 flex flex-wrap items-center justify-start gap-3">
-              <Button asChild size="lg" className="rounded-xl bg-gradient-to-r from-violet to-electric text-white shadow-lg shadow-violet/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-violet/30">
+              <Button asChild size="lg" className="rounded-xl bg-gradient-to-r from-electric to-accent text-white shadow-lg shadow-electric/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-electric/25">
                 <Link to="/projects">See what I've built <ArrowRight className="ml-1.5 h-4 w-4" /></Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="rounded-xl"><Link to="/about">A little about me</Link></Button>
@@ -159,8 +159,8 @@ function Home() {
         <SectionHeading eyebrow="Selected work" title="Projects I'm proud of" cta={{ to: "/projects", label: "All projects" }} />
         <div className="mt-8 grid gap-5 md:mt-10 md:grid-cols-3">
           {(featuredProjects.data ?? []).map((p, i) => (
-            <motion.div key={p.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }} className="group glass relative flex h-full flex-col overflow-hidden rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:border-electric/25 hover:shadow-xl hover:shadow-violet/10">
-              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet to-transparent opacity-40" />
+            <motion.div key={p.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }} className="group glass relative flex h-full flex-col overflow-hidden rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:border-electric/25 hover:shadow-xl hover:shadow-electric/10">
+              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-electric to-transparent opacity-40" />
               <div className="mb-4 inline-flex w-fit items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{p.category}</div>
               <h3 className="font-display text-xl font-semibold">{p.title}</h3>
               <p className="mt-2 line-clamp-3 text-sm leading-6 text-muted-foreground">{p.description}</p>
@@ -176,7 +176,7 @@ function Home() {
         <SectionHeading eyebrow="Writing" title="Notes from the journey" cta={{ to: "/blogs", label: "Read all posts" }} />
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {posts.data && posts.data.length > 0 ? posts.data.map((p, i) => (
-            <motion.div key={p.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }} className="glass group rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:border-electric/25 hover:shadow-xl hover:shadow-violet/10">
+            <motion.div key={p.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }} className="glass group rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:border-electric/25 hover:shadow-xl hover:shadow-electric/10">
               <div className="text-[10px] uppercase tracking-wider text-electric">{p.category ?? "Article"}</div>
               <h3 className="mt-2 font-display text-lg font-semibold"><Link to="/blogs/$slug" params={{ slug: p.slug }} className="hover:gradient-text">{p.title}</Link></h3>
               <p className="mt-2 line-clamp-3 text-sm leading-6 text-muted-foreground">{p.excerpt}</p>
@@ -203,14 +203,14 @@ function Home() {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-20">
-        <div className="glass-strong gradient-border relative overflow-hidden rounded-3xl p-8 text-center shadow-2xl shadow-violet/10 sm:p-10 md:p-16">
+        <div className="glass-strong gradient-border relative overflow-hidden rounded-3xl p-8 text-center shadow-2xl shadow-electric/10 sm:p-10 md:p-16">
           <div className="absolute -top-32 left-1/2 h-72 w-[40rem] -translate-x-1/2 rounded-full bg-violet/30 blur-[120px]" aria-hidden />
           <div className="relative">
             <Rocket className="mx-auto mb-4 h-8 w-8 text-electric" />
             <h2 className="font-display text-3xl font-bold md:text-5xl">Have a project in mind?</h2>
             <p className="mx-auto mt-3 max-w-xl text-muted-foreground">I'm interested in useful problems, interesting technical conversations, and things worth building.</p>
             <div className="mt-7 flex flex-wrap justify-center gap-3">
-              <Button asChild size="lg" className="rounded-xl bg-gradient-to-r from-violet to-electric text-white"><Link to="/contact">Get in touch</Link></Button>
+              <Button asChild size="lg" className="rounded-xl bg-gradient-to-r from-electric to-accent text-white"><Link to="/contact">Get in touch</Link></Button>
               <Button asChild size="lg" variant="outline" className="rounded-xl"><a href="https://github.com/SamRepository25" target="_blank" rel="noreferrer"><Github className="mr-1.5 h-4 w-4" />GitHub</a></Button>
               <Button asChild size="lg" variant="outline" className="rounded-xl"><a href="https://linkedin.com/in/simakahmed" target="_blank" rel="noreferrer"><Linkedin className="mr-1.5 h-4 w-4" />LinkedIn</a></Button>
             </div>
@@ -222,5 +222,5 @@ function Home() {
 }
 
 function SectionHeading({ eyebrow, title, cta }: { eyebrow: string; title: string; cta?: { to: string; label: string } }) {
-  return <div className="flex flex-wrap items-end justify-between gap-4"><div><div className="text-xs uppercase tracking-[0.18em] text-electric">{eyebrow}</div><h2 className="mt-2 font-display text-3xl font-bold tracking-tight md:text-4xl">{title}</h2></div>{cta && <Link to={cta.to} className="group inline-flex items-center gap-1 rounded-lg border border-border/60 bg-white/5 px-3 py-1.5 text-sm hover:border-violet/60">{cta.label} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" /></Link>}</div>;
+  return <div className="flex flex-wrap items-end justify-between gap-4"><div><div className="text-xs uppercase tracking-[0.18em] text-electric">{eyebrow}</div><h2 className="mt-2 font-display text-3xl font-bold tracking-tight md:text-4xl">{title}</h2></div>{cta && <Link to={cta.to} className="group inline-flex items-center gap-1 rounded-lg border border-border/60 bg-white/5 px-3 py-1.5 text-sm hover:border-electric/40">{cta.label} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" /></Link>}</div>;
 }
