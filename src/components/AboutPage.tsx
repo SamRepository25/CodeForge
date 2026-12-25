@@ -265,7 +265,7 @@ export function AboutPage() {
             <div className="inline-flex items-center gap-2 rounded-full glass px-3 py-1.5 text-xs">
               <Sparkles className="h-3.5 w-3.5 text-violet" /> About me
             </div>
-            <h1 className="mt-4 font-display text-5xl font-bold tracking-tight md:text-6xl">
+            <h1 className="editorial-display mt-4 text-5xl leading-tight text-foreground md:text-6xl">
               Hi, I'm{" "}
               <EditableText
                 value={s.about_name ?? "B SIMAK AHMED"}
