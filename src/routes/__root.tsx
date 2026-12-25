@@ -87,9 +87,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/Firefly_RemoveBackground.png?v=2", type: "image/png", sizes: "276x276" },
-      { rel: "shortcut icon", href: "/Firefly_RemoveBackground.png?v=2", type: "image/png" },
-      { rel: "apple-touch-icon", href: "/Firefly_RemoveBackground.png?v=2", type: "image/png" },
+      { rel: "icon", href: "/codeforge-logo.webp?v=1", type: "image/webp", sizes: "96x96" },
+      { rel: "shortcut icon", href: "/codeforge-logo.webp?v=1", type: "image/webp" },
+      { rel: "apple-touch-icon", href: "/codeforge-logo.webp?v=1", type: "image/webp" },
       { rel: "manifest", href: "/site.webmanifest" },
     ],
     scripts: [

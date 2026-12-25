@@ -53,8 +53,8 @@ export function renderMaintenancePage() {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#070b16" />
     <meta name="robots" content="noindex, nofollow" />
-    <link rel="icon" href="/Firefly_RemoveBackground.png?v=3" type="image/png" />
-    <link rel="apple-touch-icon" href="/Firefly_RemoveBackground.png?v=3" />
+    <link rel="icon" href="/codeforge-logo.webp?v=1" type="image/webp" />
+    <link rel="apple-touch-icon" href="/codeforge-logo.webp?v=1" />
     <style>
       :root { color-scheme: dark; font: 15px/1.6 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #070b16; color: #f8fafc; }
       * { box-sizing: border-box; }
@@ -68,7 +68,7 @@ export function renderMaintenancePage() {
       .brand-mark::before,.brand-mark::after { position: absolute; border: 1px solid rgba(147,197,253,.25); border-radius: 50%; content: ""; }
       .brand-mark::before { inset: 0; border-top-color: rgba(147,197,253,.95); animation: orbit-spin 12s linear infinite; }
       .brand-mark::after { inset: 8px; border-color: rgba(165,180,252,.16); }
-      .brand-mark img { position: relative; z-index: 1; width: 68px; height: 68px; border-radius: 17px; object-fit: cover; box-shadow: 0 0 38px rgba(59,130,246,.2); }
+      .brand-mark img { position: relative; z-index: 1; width: 68px; height: 68px; border-radius: 17px; object-fit: contain; box-shadow: 0 0 38px rgba(59,130,246,.2); }
       .status { display: inline-flex; align-items: center; gap: 9px; margin-bottom: 20px; padding: 6px 14px; border: 1px solid rgba(147,197,253,.2); border-radius: 999px; background: rgba(96,165,250,.07); color: #bfdbfe; font-size: 10px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
       .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #93c5fd; box-shadow: 0 0 14px rgba(96,165,250,.9); animation: pulse 2.4s ease-in-out infinite; }
       .eyebrow { margin: 0 0 12px; color: #94a3b8; font-size: 11px; font-weight: 700; letter-spacing: .34em; text-transform: uppercase; }
@@ -88,7 +88,7 @@ export function renderMaintenancePage() {
   <body>
     <div class="orbit" aria-hidden="true"></div>
     <main>
-      <div class="brand-mark"><img src="/Firefly_RemoveBackground.png" alt="CodeForge official logo" /></div>
+      <div class="brand-mark"><img src="/codeforge-logo.webp" alt="CodeForge official logo" /></div>
       <div class="status"><span class="status-dot" aria-hidden="true"></span>System maintenance</div>
       <p class="eyebrow">CodeForge</p>
       <h1>Something better is on its way.</h1>

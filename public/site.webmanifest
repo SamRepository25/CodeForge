@@ -4,9 +4,9 @@
   "description": "Projects, experiments, technical notes, and things worth building.",
   "icons": [
     {
-      "src": "/Firefly_RemoveBackground.png?v=2",
-      "sizes": "276x276",
-      "type": "image/png",
+      "src": "/codeforge-logo.webp?v=1",
+      "sizes": "96x96",
+      "type": "image/webp",
       "purpose": "any"
     }
   ],

@@ -85,9 +85,9 @@ export function MaintenanceGate({ children }: { children: ReactNode }) {
             <div className="maintenance-orbit absolute inset-0 rounded-full border border-blue-300/25 border-t-blue-300/90" />
             <div className="absolute inset-2 rounded-full border border-indigo-300/15" />
             <img
-              src="/Firefly_RemoveBackground.png"
+              src="/codeforge-logo.webp"
               alt="CodeForge official logo"
-              className="relative h-[4.25rem] w-[4.25rem] rounded-2xl object-cover shadow-[0_0_38px_rgba(59,130,246,0.2)]"
+              className="relative h-[4.25rem] w-[4.25rem] rounded-2xl object-contain shadow-[0_0_38px_rgba(59,130,246,0.2)]"
             />
             <span className="maintenance-pulse absolute -right-1 top-3 h-2.5 w-2.5 rounded-full bg-blue-300 shadow-[0_0_16px_rgba(96,165,250,0.95)]" />
           </div>

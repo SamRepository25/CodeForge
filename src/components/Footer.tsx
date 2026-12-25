@@ -31,7 +31,7 @@ export function Footer() {
         <div className="grid gap-10 md:grid-cols-[1.4fr_0.7fr_0.7fr] md:gap-16">
           <div>
             <Link to="/" className="inline-flex items-center gap-3">
-              <img src="/Firefly_RemoveBackground.png" alt="CodeForge" className="h-9 w-9 shrink-0 object-contain" width={36} height={36} />
+              <img src="/codeforge-logo.webp" alt="CodeForge" className="h-9 w-9 shrink-0 object-contain" width={36} height={36} />
               <span className="font-display text-xl font-semibold tracking-tight text-foreground">CodeForge<span className="text-electric">.</span></span>
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-7 text-muted-foreground">A personal space for projects, technical notes, experiments and things worth building.</p>
