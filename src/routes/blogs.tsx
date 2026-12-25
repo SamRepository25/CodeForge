@@ -12,9 +12,9 @@ const OG_IMAGE = "https://codeforgedev.vercel.app/og-image.png";
 export const Route = createFileRoute("/blogs")({
   head: () => ({
     meta: [
-      { title: "Blogs — CodeForge" },
+      { title: "Journal — CodeForge" },
       { name: "description", content: "Technical articles, tutorials and reflections on building modern web apps." },
-      { property: "og:title", content: "Blogs — CodeForge" },
+      { property: "og:title", content: "Journal — CodeForge" },
       { property: "og:description", content: "Technical articles & tutorials on React, TypeScript and modern web development." },
       { property: "og:url", content: URL_BLOG },
       { property: "og:image", content: OG_IMAGE },
@@ -28,6 +28,7 @@ export const Route = createFileRoute("/blogs")({
 
 function Blog() {
   const [q, setQ] = useState("");
+  const [topic, setTopic] = useState("All");
   const { data, isLoading } = useQuery({
     queryKey: ["posts", "list"],
     queryFn: async () => {
@@ -42,9 +43,10 @@ function Blog() {
   });
 
   const filtered = (data ?? []).filter((p) => {
-    if (!q.trim()) return true;
-    const s = q.toLowerCase();
-    return p.title.toLowerCase().includes(s) || (p.excerpt ?? "").toLowerCase().includes(s) || (p.tags ?? []).join(" ").toLowerCase().includes(s);
+    const searchable = [p.title, p.excerpt ?? "", p.category ?? "", ...(p.tags ?? [])].join(" ").toLowerCase();
+    const matchesSearch = !q.trim() || searchable.includes(q.trim().toLowerCase());
+    const matchesTopic = topic === "All" || (topic === "Linux" && /linux|ubuntu|unix|shell/.test(searchable)) || (topic === "Networking" && /network|tcp|ip address|dns|routing|firewall/.test(searchable)) || (topic === "Security" && /security|cyber|vulnerability|threat|privacy|encryption/.test(searchable));
+    return matchesSearch && matchesTopic;
   });
   const featured = filtered.find((p) => p.featured);
   const rest = filtered.filter((p) => p.id !== featured?.id);
@@ -55,20 +57,28 @@ function Blog() {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
             <div className="text-xs uppercase tracking-[0.18em] text-electric">Writing</div>
-            <h1 className="mt-2 font-display text-5xl font-bold tracking-tight md:text-6xl">The blogs</h1>
-            <p className="mt-4 text-lg text-muted-foreground">Long-form notes on building, shipping & learning in public.</p>
+            <h1 className="editorial-display mt-2 text-5xl leading-tight text-foreground md:text-6xl">Journal</h1>
+            <p className="mt-4 text-base leading-7 text-muted-foreground sm:text-lg">Practical notes on Linux, networking, cybersecurity and building useful software.</p>
           </div>
           <div className="relative w-full max-w-sm">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search articles..." className="rounded-xl pl-9" />
+            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the journal..." aria-label="Search journal articles" className="min-h-11 rounded-xl pl-9" />
           </div>
+        </div>
+
+        <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Filter journal by topic">
+          {["All", "Linux", "Networking", "Security"].map((item) => (
+            <button key={item} type="button" aria-pressed={topic === item} onClick={() => setTopic(item)} className={"min-h-11 rounded-full border px-4 py-2 text-sm font-medium transition-colors " + (topic === item ? "border-electric bg-electric/10 text-electric" : "border-border/70 text-muted-foreground hover:border-electric/50 hover:text-foreground")}>
+              {item}
+            </button>
+          ))}
         </div>
 
         {isLoading ? (
           <div className="mt-12 grid gap-6 md:grid-cols-3">{Array.from({ length: 6 }).map((_, i) => <div key={i} className="glass h-56 rounded-2xl shimmer" />)}</div>
         ) : filtered.length === 0 ? (
           <div className="glass mt-12 rounded-2xl p-16 text-center">
-            <p className="text-muted-foreground">No posts found{q ? ` matching “${q}”` : " yet"}.</p>
+            <p className="text-muted-foreground">No posts found{q ? ` matching “${q}”` : topic !== "All" ? ` in ${topic}` : " yet"}.</p>
             <Link to="/dashboard" className="mt-4 inline-block text-sm text-electric">Write the first one →</Link>
           </div>
         ) : (
