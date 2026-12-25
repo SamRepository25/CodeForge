@@ -44,7 +44,7 @@ function ThankYouPage() {
             to="/blogs"
             className="rounded-xl border border-border/60 px-5 py-2.5 text-sm font-semibold text-muted-foreground hover:text-foreground"
           >
-            Read the blogs
+            Read the Journal
           </Link>
         </div>
       </section>
