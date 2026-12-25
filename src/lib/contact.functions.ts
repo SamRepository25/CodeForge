@@ -7,8 +7,8 @@ import { getClientIp, verifyTurnstile } from "@/lib/turnstile.server";
 // ---------------------------------------------------------------------------
 
 const MAX_FILES = 3;
-const MAX_FILE_BYTES = 8 * 1024 * 1024; // 8MB per file
-const MAX_TOTAL_BYTES = 20 * 1024 * 1024; // 20MB per submission
+const MAX_FILE_BYTES = 4 * 1024 * 1024; // 4MB per file
+const MAX_TOTAL_BYTES = 4 * 1024 * 1024; // 4MB per submission
 const MIN_SUBMIT_MS = 2000; // reject if the form was "filled" faster than this
 
 const ALLOWED_TYPES: Record<string, { exts: string[]; magic: (buf: Uint8Array) => boolean }> = {
@@ -117,7 +117,7 @@ export const submitContactForm = createServerFn({ method: "POST" })
 
     const validatedFiles: { file: File; buffer: Buffer; mime: string }[] = [];
     for (const file of files) {
-      if (file.size > MAX_FILE_BYTES) throw new Error(`"${file.name}" is larger than 8MB.`);
+      if (file.size > MAX_FILE_BYTES) throw new Error(`"${file.name}" is larger than 4MB.`);
       const spec = ALLOWED_TYPES[file.type];
       const ext = fileExt(file.name);
       if (!spec || !spec.exts.includes(ext)) {
