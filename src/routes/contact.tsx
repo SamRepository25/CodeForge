@@ -110,7 +110,13 @@ function ContactPage() {
 
     setBusy(true);
     try {
-      await submitContactForm({ data: fd });
+      const result = await submitContactForm({ data: fd });
+      if (result.attachmentWarning) {
+        toast.warning(
+          `Your message was sent, but these attachments could not be uploaded: ${result.failedAttachmentNames.join(", ")}. Please email the files directly.`,
+          { duration: 10000 },
+        );
+      }
       void navigate({ to: "/thank-you" });
     } catch (err) {
       const msg =
