@@ -445,3 +445,132 @@ svg {
     animation: none !important;
   }
 }
+
+
+/* ------------------------------------------------------------------
+   CodeForge hybrid editorial homepage
+   Layout-specific styling; shared theme tokens remain unchanged.
+------------------------------------------------------------------- */
+.editorial-display {
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
+.editorial-kicker {
+  color: var(--color-muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+.editorial-accent { color: var(--color-electric); font-style: italic; }
+.editorial-hero {
+  background:
+    radial-gradient(ellipse at 78% 42%, rgba(96, 255, 95, 0.075), transparent 38%),
+    linear-gradient(180deg, rgba(4, 10, 4, 0.08), rgba(4, 10, 4, 0));
+}
+.editorial-hero-grid,
+.editorial-art-grid {
+  background-image:
+    linear-gradient(rgba(183, 252, 120, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(183, 252, 120, 0.055) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: radial-gradient(ellipse at center, #000 18%, transparent 76%);
+  pointer-events: none;
+}
+.editorial-hero-grid { position: absolute; inset: 0; opacity: 0.45; }
+.editorial-hero-glow {
+  position: absolute;
+  top: 8%;
+  right: -12rem;
+  width: 34rem;
+  height: 34rem;
+  border-radius: 9999px;
+  background: rgba(96, 255, 95, 0.055);
+  filter: blur(100px);
+  pointer-events: none;
+}
+.editorial-hero-art {
+  background:
+    radial-gradient(circle at 50% 46%, rgba(96, 255, 95, 0.11), transparent 38%),
+    linear-gradient(145deg, rgba(13, 27, 13, 0.92), rgba(4, 9, 4, 0.96));
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.28);
+}
+.editorial-orbit {
+  position: absolute;
+  aspect-ratio: 1;
+  border: 1px solid rgba(96, 255, 95, 0.2);
+  border-radius: 50%;
+  transform: rotate(-24deg) scaleY(0.58);
+}
+.editorial-orbit-one { width: 11rem; }
+.editorial-orbit-two { width: 16rem; transform: rotate(42deg) scaleY(0.58); border-color: rgba(183, 252, 120, 0.15); }
+.editorial-orbit-three { width: 21rem; transform: rotate(-8deg) scaleY(0.58); border-color: rgba(96, 255, 95, 0.1); }
+.editorial-hero-emblem {
+  display: grid;
+  width: 6.5rem;
+  height: 6.5rem;
+  place-items: center;
+  border: 1px solid rgba(96, 255, 95, 0.38);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(96, 255, 95, 0.12), rgba(5, 12, 5, 0.92) 72%);
+  box-shadow: 0 0 55px rgba(96, 255, 95, 0.12), inset 0 0 24px rgba(96, 255, 95, 0.06);
+}
+.editorial-project-art {
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(96, 255, 95, 0.1), transparent 44%),
+    linear-gradient(145deg, rgba(13, 26, 13, 0.92), rgba(5, 10, 5, 0.98));
+}
+.editorial-project-art::after {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border: 1px solid rgba(96, 255, 95, 0.08);
+  content: "";
+  pointer-events: none;
+}
+.editorial-project-symbol {
+  display: grid;
+  width: 7.5rem;
+  height: 7.5rem;
+  place-items: center;
+  border: 1px solid rgba(96, 255, 95, 0.25);
+  border-radius: 50%;
+  color: var(--color-electric);
+  background: radial-gradient(circle, rgba(96, 255, 95, 0.13), rgba(3, 8, 3, 0.72) 72%);
+  box-shadow: 0 0 65px rgba(96, 255, 95, 0.09);
+}
+.editorial-post-art {
+  background:
+    radial-gradient(circle at 75% 22%, rgba(96, 255, 95, 0.16), transparent 28%),
+    linear-gradient(135deg, #0c190c, #050905 68%);
+}
+.editorial-cta-glow {
+  position: absolute;
+  top: -15rem;
+  right: -5rem;
+  width: 34rem;
+  height: 34rem;
+  border-radius: 50%;
+  background: rgba(96, 255, 95, 0.09);
+  filter: blur(100px);
+  pointer-events: none;
+}
+.editorial-scroll-cue { position: relative; z-index: 1; }
+@media (max-width: 640px) {
+  .editorial-orbit-one { width: 8rem; }
+  .editorial-orbit-two { width: 11rem; }
+  .editorial-orbit-three { width: 14rem; }
+  .editorial-hero-emblem { width: 5.25rem; height: 5.25rem; }
+  .editorial-project-symbol { width: 6rem; height: 6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .editorial-orbit,
+  .editorial-project-art,
+  .editorial-hero-art {
+    animation: none !important;
+    transition: none !important;
+  }
+}
