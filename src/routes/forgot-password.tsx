@@ -82,7 +82,7 @@ function ForgotPasswordPage() {
           <div className="mb-6 flex flex-col items-center text-center">
             <div className="flex h-14 w-14 items-center justify-center">
               <img
-                src="/Firefly_RemoveBackground.png"
+                src="/codeforge-logo.webp"
                 alt="CodeForge logo"
                 className="h-12 w-12 object-contain"
                 width={48}
