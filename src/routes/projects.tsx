@@ -135,7 +135,7 @@ function Projects() {
         {/* Header */}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-3xl">
-            <div className="text-xs uppercase tracking-[0.18em] text-electric">Portfolio</div>
+            <div className="editorial-kicker text-electric">Portfolio</div>
             <h1 className="editorial-display mt-2 text-5xl leading-tight text-foreground md:text-6xl">Projects & case studies</h1>
             <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">Selected work, the problems behind it, and the lessons learned while building practical software and security tools.</p>
           </div>
@@ -292,7 +292,7 @@ function Projects() {
                 <p className="mt-2 flex-1 text-sm text-muted-foreground">{p.description}</p>
                 <div className="mt-4 flex flex-wrap gap-1.5">
                   {(p.tags ?? []).map((t) => (
-                    <span key={t} className="rounded-md border border-border/60 px-2 py-0.5 text-[10px] font-mono text-muted-foreground">{t}</span>
+                    <span key={t} className="rounded-md border border-border/60 px-2 py-0.5 text-xs font-mono text-muted-foreground">{t}</span>
                   ))}
                 </div>
                 <div className="mt-5 flex flex-wrap items-center gap-4">
