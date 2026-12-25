@@ -1,12 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { ArrowRight, BookOpen, Code2, Cpu, Github, GraduationCap, Layers, Linkedin, Network, Rocket, ShieldCheck, Sparkles } from "lucide-react";
+import {
+  Activity, ArrowDownRight, ArrowRight, BookOpen, CalendarDays, Code2, Cpu,
+  ExternalLink, Github, GraduationCap, Layers, Linkedin, Network, ShieldCheck
+} from "lucide-react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useEditMode } from "@/contexts/EditModeContext";
 import { EditableText } from "@/components/edit/EditableText";
+import { toast } from "sonner";
 
 const SITE_URL = "https://codeforgedev.vercel.app";
 const OG_IMAGE = "https://codeforgedev.vercel.app/og-image.png";
@@ -41,6 +45,17 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
+type FeaturedProject = {
+  id: string;
+  title: string;
+  slug: string;
+  category: string | null;
+  description: string;
+  tags: string[] | null;
+  github_url: string | null;
+  live_url: string | null;
+  coming_soon: boolean | null;
+};
 
 function Home() {
   const qc = useQueryClient();
@@ -51,9 +66,6 @@ function Home() {
     queryFn: async () => {
       const { data, error } = await supabase.from("projects").select("*").order("order_index");
       if (error) throw error;
-
-      // Keep these three projects at the front of the homepage, regardless of
-      // their database order or featured flag. Other featured projects follow.
       const priority = (project: { title?: string | null; slug?: string | null }) => {
         const title = (project.title ?? "").toLowerCase();
         const slug = (project.slug ?? "").toLowerCase();
@@ -62,13 +74,9 @@ function Home() {
         if (slug.includes("linux-system-monitor") || title === "linux system monitor") return 2;
         return 99;
       };
-
-      const prioritized = (data ?? [])
+      return (data ?? [])
         .filter((project) => priority(project) < 99)
-        .sort((a, b) => priority(a) - priority(b));
-
-      // The homepage's Selected Work section should show exactly these three projects.
-      return prioritized;
+        .sort((a, b) => priority(a) - priority(b)) as FeaturedProject[];
     },
   });
 
@@ -78,190 +86,335 @@ function Home() {
       const { data, error } = await supabase.from("site_settings").select("key,value");
       if (error) throw error;
       const map: Record<string, string> = {};
-      (data ?? []).forEach((r) => { map[r.key] = r.value ?? ""; });
+      (data ?? []).forEach((row) => { map[row.key] = row.value ?? ""; });
       return map;
     },
   });
 
   const saveSetting = async (key: string, value: string) => {
-    await supabase.from("site_settings").upsert({ key, value, updated_at: new Date().toISOString() });
-    qc.invalidateQueries({ queryKey: ["site_settings"] });
+    const { error } = await supabase.from("site_settings").upsert({
+      key, value, updated_at: new Date().toISOString()
+    });
+    if (error) {
+      toast.error("Could not save this setting. Please try again.");
+      throw error;
+    }
+    await qc.invalidateQueries({ queryKey: ["site_settings"] });
+    toast.success("Homepage content updated.");
   };
 
   const s = settings.data ?? {};
-  // Normalize the previous default hero copy even when it is still saved in site_settings.
-  const heroTitle = (s.hero_title ?? "Build, learn and share.").replace(
-    "Build, learn, and share.",
-    "Build, learn and share.",
-  );
+  const savedHeroTitle = s.hero_title?.trim();
+  const legacyHeroTitles = ["Build, learn and share.", "Build, learn, and share."];
+  const heroTitle = !savedHeroTitle || legacyHeroTitles.includes(savedHeroTitle)
+    ? "Forge Ideas into Reality."
+    : savedHeroTitle;
 
   const posts = useQuery({
     queryKey: ["posts", "featured"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("posts").select("id,slug,title,excerpt,cover_image,category,reading_time,created_at").eq("published", true).order("created_at", { ascending: false }).limit(3);
+      const { data, error } = await supabase.from("posts")
+        .select("id,slug,title,excerpt,cover_image,category,reading_time,created_at")
+        .eq("published", true)
+        .order("created_at", { ascending: false })
+        .limit(3);
       if (error) throw error;
       return data ?? [];
     },
   });
 
+  const projects = featuredProjects.data ?? [];
+  const primaryProject = projects[0];
+  const secondaryProjects = projects.slice(1, 3);
+  const featuredPost = posts.data?.[0];
+  const secondaryPosts = posts.data?.slice(1) ?? [];
+
   return (
     <SiteLayout>
-      <section className="relative isolate overflow-hidden pt-16 pb-20 md:pt-20 md:pb-24">
-        <div className="absolute inset-0 grid-bg" aria-hidden />
-        <div className="cyber-doodle-layer" aria-hidden="true">
-          <svg viewBox="0 0 1440 720" preserveAspectRatio="xMidYMid slice" focusable="false">
-            <g className="doodle-line doodle-faint">
-              <path d="M0 150 H118 Q142 150 142 174 V222 H205 M0 560 H88 Q112 560 112 536 V490 H172" />
-              <path d="M1440 128 H1320 Q1296 128 1296 152 V198 H1235 M1440 570 H1350 Q1326 570 1326 546 V500 H1268" />
-              <path d="M190 0 V86 Q190 110 214 110 H272 M1215 0 V78 Q1215 102 1191 102 H1130" />
-              <path d="M310 650 H370 Q394 650 394 626 V602 M1090 720 V656 Q1090 632 1066 632 H1010" />
-              <path d="M142 222 l8 -8 m-8 8 l8 8 M1296 198 l-8 -8 m8 8 l-8 8 M112 536 l8 -8 m-8 8 l8 8 M1326 546 l-8 -8 m8 8 l-8 8" />
-              <circle cx="142" cy="174" r="3" /><circle cx="1296" cy="152" r="3" />
-              <circle cx="112" cy="536" r="3" /><circle cx="1326" cy="546" r="3" />
-              <circle cx="214" cy="110" r="3" /><circle cx="1191" cy="102" r="3" />
-            </g>
-            <g className="doodle-line" transform="translate(92 286)">
-              <path d="M0 -42 L34 -29 V-2 C34 22 18 38 0 48 C-18 38 -34 22 -34 -2 V-29 Z" />
-              <path d="M-15 0 l10 10 21 -23" />
-              <path className="doodle-faint" d="M-50 -54 L-62 -54 L-62 54 L-50 54 M50 -54 L62 -54 L62 54 L50 54" />
-            </g>
-            <g className="doodle-line doodle-mobile-hide" transform="translate(1320 300)">
-              <rect x="-34" y="-27" width="68" height="54" rx="7" />
-              <path d="M-34 -10 H34 M-19 -18 h3 M-9 -18 h3 M-15 2 l-8 7 8 7 M2 2 l8 7 -8 7 M-2 22 h18" />
-              <path className="doodle-faint" d="M-52 -43 h-10 v86 h10 M52 -43 h10 v86 h-10" />
-            </g>
-            <g className="doodle-line doodle-mobile-hide" transform="translate(1170 525)">
-              <rect x="-27" y="-19" width="54" height="42" rx="6" />
-              <path d="M-16 -19 v-10 a16 16 0 0 1 32 0 v10 M0 -2 v11 M-5 -2 a5 5 0 1 0 10 0 a5 5 0 0 0 -10 0" />
-            </g>
-            <g className="doodle-line doodle-faint" transform="translate(270 560)">
-              <path d="M0 28 C-35 28 -42 1 -35 -20 C-28 -42 2 -48 22 -32 C40 -18 39 11 20 25 M-13 15 C-28 5 -22 -17 -8 -22 C7 -28 22 -15 18 1 C15 13 7 17 0 16 M-1 3 C-4 -5 3 -11 9 -7 C14 -3 10 5 6 8" />
-            </g>
-            <g className="doodle-line doodle-mobile-hide" transform="translate(1050 130)">
-              <path d="M-42 0 H-12 M12 0 H42 M0 -42 V-12 M0 12 V42" />
-              <circle r="12" /><circle r="3" />
-              <path d="M-30 -30 l10 10 M30 -30 L20 -20 M-30 30 l10 -10 M30 30 L20 20" />
-            </g>
-            <g className="doodle-label">
-              <text x="34" y="118">[ SECURE BY DESIGN ]</text>
-              <text x="1160" y="78">0x01 / NETWORK</text>
-              <text x="116" y="640">AUTH :: VERIFIED</text>
-              <text x="1190" y="630">SYS_READY //</text>
-              <text x="430" y="78" className="doodle-mobile-hide">010010 / 101101 / 001011</text>
-            </g>
-            <g className="doodle-line doodle-faint">
-              <path d="M420 170 h38 v-18 h26 M980 430 h-34 v18 h-28 M620 620 v-24 h30" />
-              <circle cx="484" cy="152" r="2.5" /><circle cx="918" cy="448" r="2.5" /><circle cx="650" cy="596" r="2.5" />
-              <path d="M520 100 l6 -6 6 6 -6 6 Z M900 600 l6 -6 6 6 -6 6 Z M360 390 l5 -5 5 5 -5 5 Z" />
-            </g>
-          </svg>
-        </div>
-        <div className="relative mx-auto max-w-7xl px-4">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="mx-auto max-w-6xl text-left">
-            <div className="inline-flex items-center gap-2 rounded-full border border-electric/20 bg-electric/[0.07] px-4 py-2 text-xs font-medium text-foreground shadow-lg shadow-black/10 backdrop-blur-xl">
-              <Sparkles className="h-3.5 w-3.5 text-electric" />
-              <span className="text-muted-foreground">CSE Student • Developer • Builder</span>
+      <section className="editorial-hero relative isolate overflow-hidden">
+        <div className="editorial-hero-grid" aria-hidden="true" />
+        <div className="editorial-hero-glow" aria-hidden="true" />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 pt-16 sm:px-8 md:pb-28 md:pt-24 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10 lg:px-10">
+          <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, ease: "easeOut" }} className="relative z-10">
+            <div className="editorial-kicker mb-7 flex items-center gap-3">
+              <span className="h-px w-8 bg-electric" />
+              <span>Independent developer platform</span>
             </div>
-            <h1 className="mt-7 max-w-4xl font-display text-5xl font-bold leading-[1.04] tracking-tight sm:text-6xl md:text-7xl lg:text-8xl">
+            <div className="mb-6 inline-flex items-center gap-2 text-xs font-medium text-muted-foreground">
+              <span className="h-1.5 w-1.5 rounded-full bg-electric shadow-[0_0_12px_rgba(96,255,95,0.8)]" />
+              CSE STUDENT · DEVELOPER · BUILDER
+            </div>
+            <h1 className="editorial-display max-w-3xl text-5xl leading-[0.98] tracking-[-0.055em] text-foreground sm:text-6xl md:text-7xl xl:text-[5.5rem]">
               {editMode ? (
-                <EditableText value={heroTitle} onSave={(v) => saveSetting("hero_title", v)} as="span" className="font-display text-5xl font-bold leading-[1.04] tracking-tight sm:text-6xl md:text-7xl lg:text-8xl" />
-              ) : (() => {
-                const title = heroTitle;
-                const spaceIdx = title.indexOf(" ");
-                const first = spaceIdx === -1 ? title : title.slice(0, spaceIdx);
-                const rest = spaceIdx === -1 ? "" : title.slice(spaceIdx);
-                return <><span className="gradient-text">{first}</span>{rest}</>;
-              })()}
+                <EditableText value={heroTitle} onSave={(value) => saveSetting("hero_title", value)}
+                  as="span" className="editorial-display text-5xl leading-[0.98] tracking-[-0.055em] sm:text-6xl md:text-7xl xl:text-[5.5rem]" />
+              ) : (
+                heroTitle === "Forge Ideas into Reality." ? (
+                  <>Forge Ideas<br /><span className="editorial-accent">into Reality.</span></>
+                ) : (
+                  <span className="editorial-accent">{heroTitle}</span>
+                )
+              )}
             </h1>
-            <p className="mx-auto mt-7 max-w-3xl text-balance text-base leading-8 text-muted-foreground sm:text-lg md:text-xl">
-              <EditableText value={s.hero_description ?? "A personal space for projects, experiments, technical notes, and the things I'm learning along the way."} onSave={(v) => saveSetting("hero_description", v)} as="span" multiline />
+            <p className="mt-7 max-w-xl text-base leading-8 text-muted-foreground sm:text-lg">
+              <EditableText
+                value={s.hero_description ?? "A personal space for projects, experiments, technical notes, and the things I'm learning along the way."}
+                onSave={(value) => saveSetting("hero_description", value)}
+                as="span" multiline
+              />
             </p>
-            <div className="mt-10 flex flex-wrap items-center justify-start gap-3">
-              <Button asChild size="lg" className="rounded-xl bg-gradient-to-r from-electric to-accent text-white shadow-lg shadow-electric/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-electric/25">
-                <Link to="/projects">See what I've built <ArrowRight className="ml-1.5 h-4 w-4" /></Link>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <Button asChild size="lg" className="h-12 rounded-full bg-electric px-6 font-semibold text-background shadow-[0_8px_30px_rgba(96,255,95,0.14)] transition duration-300 hover:-translate-y-0.5 hover:bg-accent">
+                <Link to="/projects">Explore selected work <ArrowRight className="ml-2 h-4 w-4" /></Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="rounded-xl"><Link to="/about">A little about me</Link></Button>
+              <Button asChild size="lg" variant="outline" className="h-12 rounded-full border-border/80 bg-transparent px-6 text-foreground hover:border-electric/50 hover:bg-electric/[0.06]">
+                <Link to="/about">A little about me</Link>
+              </Button>
             </div>
-            <div className="mt-10 flex max-w-3xl flex-wrap items-center justify-start gap-x-7 gap-y-3 text-xs text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5"><Code2 className="h-3.5 w-3.5 text-electric" />Software development</span><span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-electric" />Cybersecurity</span><span className="inline-flex items-center gap-1.5"><Network className="h-3.5 w-3.5 text-electric" />Networking</span><span className="inline-flex items-center gap-1.5"><GraduationCap className="h-3.5 w-3.5 text-electric" />Always learning</span>
+            <div className="mt-12 flex flex-wrap gap-x-6 gap-y-3 border-t border-border/70 pt-5 text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-2"><Code2 className="h-3.5 w-3.5 text-electric" />Software development</span>
+              <span className="inline-flex items-center gap-2"><ShieldCheck className="h-3.5 w-3.5 text-electric" />Cybersecurity</span>
+              <span className="inline-flex items-center gap-2"><Network className="h-3.5 w-3.5 text-electric" />Networking</span>
             </div>
           </motion.div>
 
-          <motion.div initial={{ opacity: 0, y: 25 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mx-auto mt-16 grid max-w-5xl gap-4 md:mt-20 md:grid-cols-3">
-            {[
-              { title: "Build", text: "Useful projects that solve a real problem or teach me something new.", icon: Code2 },
-              { title: "Learn", text: "Python, networking, cybersecurity, and the fundamentals behind the tools I use.", icon: Layers },
-              { title: "Share", text: "Technical notes and practical write-ups from things I've actually worked through.", icon: BookOpen },
-            ].map((item) => (
-              <div key={item.title} className="glass group rounded-2xl p-6 text-left transition-all duration-300 hover:-translate-y-1 hover:border-electric/25 hover:bg-white/[0.06] hover:shadow-xl hover:shadow-black/10">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-electric/15 bg-electric/10 transition-colors group-hover:bg-electric/15"><item.icon className="h-5 w-5 text-electric" /></div>
-                <h2 className="mt-4 font-display text-lg font-semibold">{item.title}</h2>
-                <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.text}</p>
+          <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.12, ease: "easeOut" }}
+            className="relative mx-auto w-full max-w-xl lg:ml-auto" aria-label="CodeForge areas of focus">
+            <div className="editorial-hero-art relative overflow-hidden rounded-[1.75rem] border border-electric/20 p-5 sm:p-7">
+              <div className="absolute inset-0 editorial-art-grid opacity-60" aria-hidden="true" />
+              <div className="relative z-10 flex items-center justify-between border-b border-white/10 pb-4">
+                <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">CodeForge / Field Notes</span>
+                <span className="font-mono text-[10px] text-electric">CF—001</span>
               </div>
-            ))}
+              <div className="relative z-10 flex min-h-[245px] items-center justify-center py-8 sm:min-h-[290px]">
+                <div className="editorial-orbit editorial-orbit-one" />
+                <div className="editorial-orbit editorial-orbit-two" />
+                <div className="editorial-orbit editorial-orbit-three" />
+                <div className="editorial-hero-emblem"><ShieldCheck className="h-12 w-12 text-electric sm:h-14 sm:w-14" strokeWidth={1.25} /></div>
+                <span className="absolute left-[7%] top-[18%] font-mono text-[9px] tracking-[0.18em] text-muted-foreground">SECURE BY DESIGN</span>
+                <span className="absolute bottom-[15%] right-[4%] font-mono text-[9px] tracking-[0.18em] text-muted-foreground">SYSTEMS / 01</span>
+                <span className="absolute right-[12%] top-[22%] h-2 w-2 rounded-full bg-electric shadow-[0_0_18px_rgba(96,255,95,0.8)]" />
+                <span className="absolute bottom-[24%] left-[13%] h-1.5 w-1.5 rounded-full bg-accent" />
+              </div>
+              <div className="relative z-10 grid grid-cols-3 border-t border-white/10 pt-4">
+                {[
+                  { number: "01", label: "Security" },
+                  { number: "02", label: "Systems" },
+                  { number: "03", label: "Development" },
+                ].map((item) => (
+                  <div key={item.number} className="border-r border-white/10 pl-3 last:border-r-0 first:pl-0">
+                    <div className="font-mono text-[10px] text-electric">{item.number}</div>
+                    <div className="mt-1 text-xs text-foreground">{item.label}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="absolute -bottom-5 -left-3 hidden rounded-full border border-border/70 bg-background px-4 py-2 font-mono text-[10px] tracking-[0.12em] text-muted-foreground shadow-xl sm:block">
+              BUILD · LEARN · SHARE
+            </div>
           </motion.div>
         </div>
+        <div className="editorial-scroll-cue mx-auto flex max-w-7xl items-center gap-3 px-5 pb-7 sm:px-8 lg:px-10">
+          <span className="h-px w-8 bg-electric/60" />
+          <span className="editorial-kicker">Scroll to explore</span>
+          <ArrowDownRight className="h-3.5 w-3.5 text-electric" />
+        </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-16 md:py-20">
-        <SectionHeading eyebrow="Selected work" title="Projects I'm proud of" cta={{ to: "/projects", label: "All projects" }} />
-        <div className="mt-8 grid gap-5 md:mt-10 md:grid-cols-3">
-          {(featuredProjects.data ?? []).map((p, i) => (
-            <motion.div key={p.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }} className="group glass relative flex h-full flex-col overflow-hidden rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:border-electric/25 hover:shadow-xl hover:shadow-electric/10">
-              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-electric to-transparent opacity-40" />
-              <div className="mb-4 inline-flex w-fit items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{p.category}</div>
-              <h3 className="font-display text-xl font-semibold">{p.title}</h3>
-              <p className="mt-2 line-clamp-3 text-sm leading-6 text-muted-foreground">{p.description}</p>
-              <div className="mt-4 flex flex-wrap gap-1.5">{(p.tags ?? []).map((t: string) => <span key={t} className="rounded-md border border-border/60 px-2 py-0.5 text-[10px] font-mono text-muted-foreground">{t}</span>)}</div>
-              <Link to="/projects" className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-electric group-hover:gap-2">View project <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" /></Link>
-            </motion.div>
+      <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-10">
+        <div className="grid gap-5 border-y border-border/70 py-7 sm:grid-cols-3 sm:gap-0">
+          {[
+            { number: "01", title: "Build", detail: "Practical projects and experiments." },
+            { number: "02", title: "Learn", detail: "Explore the systems behind technology." },
+            { number: "03", title: "Share", detail: "Document ideas and lessons learned." },
+          ].map((item, index) => (
+            <div key={item.number}
+              className={"flex items-start gap-4 sm:px-6 " + (index === 0 ? "sm:pl-0 " : "") + (index === 2 ? "sm:pr-0 " : "") + (index !== 2 ? "sm:border-r sm:border-border/70" : "")}>
+              <span className="font-mono text-xs text-electric">{item.number}</span>
+              <div><h2 className="editorial-display text-2xl text-foreground">{item.title}</h2><p className="mt-1 text-sm text-muted-foreground">{item.detail}</p></div>
+            </div>
           ))}
-          {featuredProjects.isLoading && Array.from({ length: 3 }).map((_, i) => <div key={i} className="glass h-56 rounded-2xl animate-pulse" />)}
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-20">
-        <SectionHeading eyebrow="Writing" title="Notes from the journey" cta={{ to: "/blogs", label: "Read all posts" }} />
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {posts.data && posts.data.length > 0 ? posts.data.map((p, i) => (
-            <motion.div key={p.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }} className="glass group rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:border-electric/25 hover:shadow-xl hover:shadow-electric/10">
-              <div className="text-[10px] uppercase tracking-wider text-electric">{p.category ?? "Article"}</div>
-              <h3 className="mt-2 font-display text-lg font-semibold"><Link to="/blogs/$slug" params={{ slug: p.slug }} className="hover:gradient-text">{p.title}</Link></h3>
-              <p className="mt-2 line-clamp-3 text-sm leading-6 text-muted-foreground">{p.excerpt}</p>
-              <div className="mt-4 text-xs text-muted-foreground">{p.reading_time} min read</div>
-            </motion.div>
-          )) : <div className="glass md:col-span-3 rounded-2xl p-10 text-center text-sm text-muted-foreground">No published posts yet.</div>}
+      <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 md:py-24 lg:px-10">
+        <SectionHeading eyebrow="01 / Selected work" title="A closer look at what I've built."
+          description="A small selection of projects shaped by curiosity, practical problem-solving and a love for learning."
+          cta={{ to: "/projects", label: "Explore all projects" }} />
+
+        {featuredProjects.isLoading ? (
+          <div className="mt-12 space-y-5">
+            <div className="h-[420px] animate-pulse rounded-[1.5rem] border border-border/60 bg-card/60" />
+            <div className="grid gap-5 md:grid-cols-2"><div className="h-64 animate-pulse rounded-2xl bg-card/60" /><div className="h-64 animate-pulse rounded-2xl bg-card/60" /></div>
+          </div>
+        ) : featuredProjects.isError ? (
+          <div role="alert" className="mt-10 border-y border-border/70 py-10">
+            <p className="text-sm text-muted-foreground">Selected projects could not be loaded. Please try again.</p>
+            <button type="button" onClick={() => void featuredProjects.refetch()} className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-electric hover:text-accent">
+              Retry loading projects <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+        ) : primaryProject ? (
+          <>
+            <motion.article initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.55 }}
+              className="mt-12 grid overflow-hidden rounded-[1.5rem] border border-border/80 bg-card/35 lg:grid-cols-[1.02fr_0.98fr]">
+              <div className="flex flex-col justify-center p-6 sm:p-9 lg:p-12">
+                <div className="editorial-kicker flex items-center gap-3"><span>Featured project</span><span className="h-px w-8 bg-electric/60" /><span>001</span></div>
+                <div className="mt-7 text-xs font-medium uppercase tracking-[0.16em] text-electric">{primaryProject.category ?? "Cybersecurity"}</div>
+                <h3 className="editorial-display mt-3 text-3xl leading-tight text-foreground sm:text-4xl lg:text-5xl">{primaryProject.title}</h3>
+                <p className="mt-5 max-w-xl text-sm leading-7 text-muted-foreground sm:text-base">{primaryProject.description}</p>
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {(primaryProject.tags ?? []).map((tag) => <span key={tag} className="border-b border-border/80 pb-1 pr-2 font-mono text-[11px] text-muted-foreground">{tag}</span>)}
+                </div>
+                <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3">
+                  <Link to="/projects" className="inline-flex items-center gap-2 text-sm font-semibold text-electric transition-colors hover:text-accent">View project details <ArrowUpRightIcon /></Link>
+                  {primaryProject.live_url && <a href={primaryProject.live_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">Live project <ExternalLink className="h-3.5 w-3.5" /></a>}
+                  {primaryProject.github_url && <a href={primaryProject.github_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">Source <Github className="h-3.5 w-3.5" /></a>}
+                </div>
+              </div>
+              <ProjectArtwork index={0} title={primaryProject.title} />
+            </motion.article>
+
+            {secondaryProjects.length > 0 && (
+              <div className="mt-6 grid gap-6 md:grid-cols-2">
+                {secondaryProjects.map((project, index) => (
+                  <motion.article key={project.id} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.5, delay: index * 0.08 }}
+                    className="group border-t border-border/80 pt-5">
+                    <ProjectArtwork index={index + 1} title={project.title} compact />
+                    <div className="mt-6 flex items-start justify-between gap-4">
+                      <div>
+                        <div className="editorial-kicker text-electric">Project / 00{index + 2} · {project.category ?? "Development"}</div>
+                        <h3 className="editorial-display mt-3 text-2xl leading-tight text-foreground sm:text-3xl">{project.title}</h3>
+                      </div>
+                      <Link to="/projects" aria-label={"View " + project.title + " in all projects"}
+                        className="mt-1 grid h-10 w-10 shrink-0 place-items-center rounded-full border border-border/80 text-muted-foreground transition-all group-hover:border-electric/50 group-hover:text-electric">
+                        <ArrowUpRightIcon />
+                      </Link>
+                    </div>
+                    <p className="mt-3 max-w-xl text-sm leading-7 text-muted-foreground">{project.description}</p>
+                    <div className="mt-4 flex flex-wrap gap-2">{(project.tags ?? []).slice(0, 4).map((tag) => <span key={tag} className="font-mono text-[10px] text-muted-foreground">{tag}</span>)}</div>
+                    <div className="mt-5 flex flex-wrap gap-4">
+                      {project.live_url && <a href={project.live_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-medium text-electric hover:text-accent">Live project <ExternalLink className="h-3 w-3" /></a>}
+                      {project.github_url && <a href={project.github_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground">Source <Github className="h-3 w-3" /></a>}
+                    </div>
+                  </motion.article>
+                ))}
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="mt-10 border-y border-border/70 py-12 text-sm text-muted-foreground">No selected projects are available yet.</div>
+        )}
+      </section>
+
+      <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 md:py-20 lg:px-10">
+        <div className="grid gap-10 border-y border-border/70 py-10 md:grid-cols-[0.75fr_1.25fr] md:gap-16 md:py-14">
+          <div><div className="editorial-kicker">02 / The approach</div><h2 className="editorial-display mt-4 max-w-sm text-4xl leading-[1.05] text-foreground sm:text-5xl">Build with purpose. Learn by doing.</h2></div>
+          <div className="grid gap-7 sm:grid-cols-3 sm:gap-5">
+            {[
+              { number: "01", title: "Build", text: "Useful projects that solve a real problem or teach me something new.", icon: Code2, to: "/projects" as const },
+              { number: "02", title: "Learn", text: "Explore cybersecurity, networking and the systems behind the tools I use.", icon: GraduationCap, to: "/about" as const },
+              { number: "03", title: "Share", text: "Technical notes and practical write-ups from things I've worked through.", icon: BookOpen, to: "/blogs" as const },
+            ].map((item) => (
+              <Link key={item.number} to={item.to} className="group block">
+                <div className="flex items-center justify-between border-b border-border/70 pb-4"><span className="font-mono text-xs text-electric">{item.number}</span><item.icon className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-electric" /></div>
+                <h3 className="editorial-display mt-5 text-2xl text-foreground">{item.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">{item.text}</p>
+                <span className="mt-5 inline-flex items-center gap-2 text-xs font-semibold text-electric">Explore <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" /></span>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-20">
-        <SectionHeading eyebrow="Tools I use" title="A stack built around learning" />
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
+      <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 md:py-20 lg:px-10">
+        <SectionHeading eyebrow="03 / Tools & technology" title="A stack built around learning."
+          description="The tools and technologies I use to turn ideas into working projects." />
+        <div className="mt-10 grid gap-8 border-y border-border/70 py-8 md:grid-cols-3 md:gap-0">
           {[
             { title: "Web", icon: Layers, items: ["React", "TypeScript", "Tailwind CSS", "TanStack Router", "Framer Motion"] },
             { title: "Backend & Data", icon: Code2, items: ["Python", "Flask", "Supabase", "PostgreSQL", "REST APIs"] },
             { title: "Developer Tools", icon: Cpu, items: ["Git", "GitHub", "VS Code", "Linux", "Vercel"] },
-          ].map((g) => (
-            <div key={g.title} className="glass gradient-border rounded-2xl p-6 transition-transform duration-300 hover:-translate-y-1">
-              <div className="flex items-center gap-2"><g.icon className="h-4 w-4 text-electric" /><h3 className="font-display text-base font-semibold">{g.title}</h3></div>
-              <ul className="mt-4 flex flex-wrap gap-2">{g.items.map((it) => <li key={it} className="rounded-md bg-white/5 px-2.5 py-1 text-xs font-mono">{it}</li>)}</ul>
+          ].map((group, index) => (
+            <div key={group.title} className={"md:px-7 " + (index === 0 ? "md:pl-0 " : "") + (index === 2 ? "md:pr-0 " : "") + (index !== 2 ? "md:border-r md:border-border/70" : "")}>
+              <div className="flex items-center gap-3"><group.icon className="h-4 w-4 text-electric" /><h3 className="text-sm font-semibold text-foreground">{group.title}</h3></div>
+              <ul className="mt-5 space-y-3">{group.items.map((item) => <li key={item} className="flex items-center gap-3 text-sm text-muted-foreground"><span className="h-1 w-1 rounded-full bg-electric/70" />{item}</li>)}</ul>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-20">
-        <div className="glass-strong gradient-border relative overflow-hidden rounded-3xl p-8 text-center shadow-2xl shadow-electric/10 sm:p-10 md:p-16">
-          <div className="absolute -top-32 left-1/2 h-72 w-[40rem] -translate-x-1/2 rounded-full bg-violet/30 blur-[120px]" aria-hidden />
-          <div className="relative">
-            <Rocket className="mx-auto mb-4 h-8 w-8 text-electric" />
-            <h2 className="font-display text-3xl font-bold md:text-5xl">Have a project in mind?</h2>
-            <p className="mx-auto mt-3 max-w-xl text-muted-foreground">I'm interested in useful problems, interesting technical conversations, and things worth building.</p>
-            <div className="mt-7 flex flex-wrap justify-center gap-3">
-              <Button asChild size="lg" className="rounded-xl bg-gradient-to-r from-electric to-accent text-white"><Link to="/contact">Get in touch</Link></Button>
-              <Button asChild size="lg" variant="outline" className="rounded-xl"><a href="https://github.com/SamRepository25" target="_blank" rel="noreferrer"><Github className="mr-1.5 h-4 w-4" />GitHub</a></Button>
-              <Button asChild size="lg" variant="outline" className="rounded-xl"><a href="https://linkedin.com/in/simakahmed" target="_blank" rel="noreferrer"><Linkedin className="mr-1.5 h-4 w-4" />LinkedIn</a></Button>
+      <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 md:py-24 lg:px-10">
+        <SectionHeading eyebrow="04 / Field notes" title="Notes from the journey."
+          description="Ideas, discoveries and practical lessons worth keeping."
+          cta={{ to: "/blogs", label: "Read all writing" }} />
+        {posts.isLoading ? (
+          <div className="mt-10 grid gap-6 md:grid-cols-2"><div className="h-72 animate-pulse rounded-2xl bg-card/60" /><div className="h-72 animate-pulse rounded-2xl bg-card/60" /></div>
+        ) : posts.isError ? (
+          <div role="alert" className="mt-8 border-y border-border/70 py-8 text-sm text-muted-foreground">Articles could not be loaded. Visit the blog to try again.</div>
+        ) : featuredPost ? (
+          <div className="mt-10 grid gap-8 lg:grid-cols-[1.15fr_0.85fr]">
+            <Link to="/blogs/$slug" params={{ slug: featuredPost.slug }} className="group block">
+              <div className="relative flex min-h-[250px] items-end overflow-hidden rounded-[1.35rem] border border-border/80 bg-card sm:min-h-[340px]">
+                {featuredPost.cover_image ? (
+                  <img src={featuredPost.cover_image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.025]" />
+                ) : (
+                  <div className="absolute inset-0 editorial-post-art"><BookOpen className="absolute right-10 top-10 h-16 w-16 text-electric/35" strokeWidth={1} /><span className="absolute bottom-8 left-8 font-mono text-xs tracking-[0.2em] text-electric/70">CODEFORGE / NOTES</span></div>
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-background via-background/55 to-transparent" />
+                <div className="relative z-10 max-w-2xl p-6 sm:p-9">
+                  <div className="editorial-kicker text-electric">{featuredPost.category ?? "Article"}</div>
+                  <h3 className="editorial-display mt-3 text-3xl leading-tight text-foreground sm:text-4xl">{featuredPost.title}</h3>
+                  <p className="mt-3 line-clamp-3 text-sm leading-6 text-muted-foreground">{featuredPost.excerpt}</p>
+                  <div className="mt-5 flex items-center gap-3 text-xs text-muted-foreground"><span>{featuredPost.reading_time} min read</span><span className="h-1 w-1 rounded-full bg-electric" /><span className="inline-flex items-center gap-1.5 text-electric">Read article <ArrowRight className="h-3 w-3" /></span></div>
+                </div>
+              </div>
+            </Link>
+            <div className="flex flex-col">
+              <div className="editorial-kicker border-b border-border/70 pb-4">More recent writing</div>
+              {secondaryPosts.length > 0 ? secondaryPosts.map((post, index) => (
+                <Link key={post.id} to="/blogs/$slug" params={{ slug: post.slug }} className="group border-b border-border/70 py-6">
+                  <div className="flex items-center justify-between gap-4"><span className="editorial-kicker text-electric">{post.category ?? "Article"}</span><span className="font-mono text-[10px] text-muted-foreground">0{index + 2}</span></div>
+                  <h3 className="editorial-display mt-3 text-2xl leading-snug text-foreground transition-colors group-hover:text-electric">{post.title}</h3>
+                  <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">{post.excerpt}</p>
+                  <span className="mt-3 inline-flex items-center gap-2 text-xs text-muted-foreground">{post.reading_time} min read <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-1" /></span>
+                </Link>
+              )) : <p className="py-6 text-sm text-muted-foreground">This is the latest published article. More writing will appear here as it is published.</p>}
             </div>
+          </div>
+        ) : (
+          <div className="mt-8 border-y border-border/70 py-10 text-sm text-muted-foreground">No published posts yet.</div>
+        )}
+      </section>
+
+      <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 md:py-20 lg:px-10">
+        <div className="grid gap-8 border-y border-border/70 py-12 md:grid-cols-[0.9fr_1.1fr] md:items-center md:gap-16 md:py-16">
+          <div><div className="editorial-kicker">05 / The person behind the projects</div><h2 className="editorial-display mt-5 text-4xl leading-[1.05] text-foreground sm:text-5xl">Curious about how things work.</h2></div>
+          <div>
+            <p className="text-base leading-8 text-muted-foreground">I'm a computer science student interested in cybersecurity, cloud and IT infrastructure, networking and software development. CodeForge is where I bring projects together, explore ideas and share what I learn along the way.</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Button asChild variant="outline" className="h-11 rounded-full border-border/80 bg-transparent px-5 hover:border-electric/50 hover:bg-electric/[0.06]"><Link to="/about">More about me <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+              <a href="https://github.com/SamRepository25" target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm text-muted-foreground transition-colors hover:text-electric"><Github className="h-4 w-4" />GitHub</a>
+              <a href="https://linkedin.com/in/simakahmed" target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm text-muted-foreground transition-colors hover:text-electric"><Linkedin className="h-4 w-4" />LinkedIn</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-5 pb-24 pt-12 sm:px-8 md:pb-28 lg:px-10">
+        <div className="relative overflow-hidden rounded-[1.5rem] border border-electric/20 bg-card/45 px-6 py-12 sm:px-10 md:py-16">
+          <div className="editorial-cta-glow" aria-hidden="true" />
+          <div className="relative z-10 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-2xl">
+              <div className="editorial-kicker text-electric">06 / Start a conversation</div>
+              <h2 className="editorial-display mt-5 text-4xl leading-[1.05] text-foreground sm:text-5xl md:text-6xl">Have an idea worth building?</h2>
+              <p className="mt-5 max-w-xl text-sm leading-7 text-muted-foreground sm:text-base">I'm interested in useful problems, interesting technical conversations and things worth building.</p>
+            </div>
+            <Button asChild size="lg" className="h-12 shrink-0 rounded-full bg-electric px-7 font-semibold text-background hover:bg-accent"><Link to="/contact">Get in touch <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
           </div>
         </div>
       </section>
@@ -269,6 +422,44 @@ function Home() {
   );
 }
 
-function SectionHeading({ eyebrow, title, cta }: { eyebrow: string; title: string; cta?: { to: string; label: string } }) {
-  return <div className="flex flex-wrap items-end justify-between gap-4"><div><div className="text-xs uppercase tracking-[0.18em] text-electric">{eyebrow}</div><h2 className="mt-2 font-display text-3xl font-bold tracking-tight md:text-4xl">{title}</h2></div>{cta && <Link to={cta.to} className="group inline-flex items-center gap-1 rounded-lg border border-border/60 bg-white/5 px-3 py-1.5 text-sm hover:border-electric/40">{cta.label} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" /></Link>}</div>;
+function ProjectArtwork({ index, title, compact = false }: { index: number; title: string; compact?: boolean }) {
+  const VisualIcon = index === 0 ? ShieldCheck : index === 1 ? CalendarDays : Activity;
+  return (
+    <div className={"editorial-project-art relative isolate flex overflow-hidden " + (compact ? "min-h-[180px] rounded-xl sm:min-h-[205px]" : "min-h-[280px] sm:min-h-[350px]")} aria-hidden="true">
+      <div className="editorial-art-grid absolute inset-0 opacity-70" aria-hidden="true" />
+      <div className="relative z-10 flex w-full flex-col justify-between p-6 sm:p-8">
+        <div className="flex items-center justify-between">
+          <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">Project study / visual motif</span>
+          <span className="font-mono text-[10px] text-electric">0{index + 1}</span>
+        </div>
+        <div className="flex items-center justify-center py-5"><div className="editorial-project-symbol"><VisualIcon className={compact ? "h-10 w-10" : "h-14 w-14"} strokeWidth={1.1} /></div></div>
+        <div className="flex items-end justify-between gap-4">
+          <div className="max-w-[75%]"><div className="font-mono text-[9px] uppercase tracking-[0.2em] text-electric/80">CodeForge / Selected work</div><div className="mt-2 line-clamp-2 text-sm font-medium text-foreground sm:text-base">{title}</div></div>
+          <div className="hidden font-mono text-[9px] text-muted-foreground sm:block">FIELD<br />NOTES</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ArrowUpRightIcon() {
+  return <ArrowDownRight className="h-4 w-4 -rotate-90" aria-hidden="true" />;
+}
+
+function SectionHeading({ eyebrow, title, description, cta }: {
+  eyebrow: string;
+  title: string;
+  description?: string;
+  cta?: { to: string; label: string };
+}) {
+  return (
+    <div className="flex flex-col gap-5 border-b border-border/70 pb-7 sm:flex-row sm:items-end sm:justify-between">
+      <div className="max-w-2xl">
+        <div className="editorial-kicker text-electric">{eyebrow}</div>
+        <h2 className="editorial-display mt-4 text-4xl leading-[1.05] text-foreground sm:text-5xl">{title}</h2>
+        {description && <p className="mt-4 max-w-xl text-sm leading-7 text-muted-foreground sm:text-base">{description}</p>}
+      </div>
+      {cta && <Link to={cta.to} className="inline-flex shrink-0 items-center gap-2 pb-1 text-sm font-semibold text-electric transition-colors hover:text-accent">{cta.label} <ArrowRight className="h-4 w-4" /></Link>}
+    </div>
+  );
 }

@@ -4,9 +4,9 @@ import { Footer } from "./Footer";
 
 export function SiteLayout({ children, showChrome = true }: { children: ReactNode; showChrome?: boolean }) {
   return (
-    <div className="relative flex min-h-screen flex-col">
+    <div className="site-shell relative flex min-h-screen flex-col">
       {showChrome && <Navbar />}
-      <main className="flex-1">{children}</main>
+      <main className="site-main flex-1">{children}</main>
       {showChrome && <Footer />}
     </div>
   );

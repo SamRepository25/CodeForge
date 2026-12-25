@@ -445,3 +445,272 @@ svg {
     animation: none !important;
   }
 }
+
+
+/* ------------------------------------------------------------------
+   CodeForge hybrid editorial homepage
+   Layout-specific styling; shared theme tokens remain unchanged.
+------------------------------------------------------------------- */
+.editorial-display {
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
+.editorial-kicker {
+  color: var(--color-muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+.editorial-accent { color: var(--color-electric); font-style: italic; }
+.editorial-hero {
+  background:
+    radial-gradient(ellipse at 78% 42%, rgba(96, 255, 95, 0.075), transparent 38%),
+    linear-gradient(180deg, rgba(4, 10, 4, 0.08), rgba(4, 10, 4, 0));
+}
+.editorial-hero-grid,
+.editorial-art-grid {
+  background-image:
+    linear-gradient(rgba(183, 252, 120, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(183, 252, 120, 0.055) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: radial-gradient(ellipse at center, #000 18%, transparent 76%);
+  pointer-events: none;
+}
+.editorial-hero-grid { position: absolute; inset: 0; opacity: 0.45; }
+.editorial-hero-glow {
+  position: absolute;
+  top: 8%;
+  right: -12rem;
+  width: 34rem;
+  height: 34rem;
+  border-radius: 9999px;
+  background: rgba(96, 255, 95, 0.055);
+  filter: blur(100px);
+  pointer-events: none;
+}
+.editorial-hero-art {
+  background:
+    radial-gradient(circle at 50% 46%, rgba(96, 255, 95, 0.11), transparent 38%),
+    linear-gradient(145deg, rgba(13, 27, 13, 0.92), rgba(4, 9, 4, 0.96));
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.28);
+}
+.editorial-orbit {
+  position: absolute;
+  aspect-ratio: 1;
+  border: 1px solid rgba(96, 255, 95, 0.2);
+  border-radius: 50%;
+  transform: rotate(-24deg) scaleY(0.58);
+}
+.editorial-orbit-one { width: 11rem; }
+.editorial-orbit-two { width: 16rem; transform: rotate(42deg) scaleY(0.58); border-color: rgba(183, 252, 120, 0.15); }
+.editorial-orbit-three { width: 21rem; transform: rotate(-8deg) scaleY(0.58); border-color: rgba(96, 255, 95, 0.1); }
+.editorial-hero-emblem {
+  display: grid;
+  width: 6.5rem;
+  height: 6.5rem;
+  place-items: center;
+  border: 1px solid rgba(96, 255, 95, 0.38);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(96, 255, 95, 0.12), rgba(5, 12, 5, 0.92) 72%);
+  box-shadow: 0 0 55px rgba(96, 255, 95, 0.12), inset 0 0 24px rgba(96, 255, 95, 0.06);
+}
+.editorial-project-art {
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(96, 255, 95, 0.1), transparent 44%),
+    linear-gradient(145deg, rgba(13, 26, 13, 0.92), rgba(5, 10, 5, 0.98));
+}
+.editorial-project-art::after {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border: 1px solid rgba(96, 255, 95, 0.08);
+  content: "";
+  pointer-events: none;
+}
+.editorial-project-symbol {
+  display: grid;
+  width: 7.5rem;
+  height: 7.5rem;
+  place-items: center;
+  border: 1px solid rgba(96, 255, 95, 0.25);
+  border-radius: 50%;
+  color: var(--color-electric);
+  background: radial-gradient(circle, rgba(96, 255, 95, 0.13), rgba(3, 8, 3, 0.72) 72%);
+  box-shadow: 0 0 65px rgba(96, 255, 95, 0.09);
+}
+.editorial-post-art {
+  background:
+    radial-gradient(circle at 75% 22%, rgba(96, 255, 95, 0.16), transparent 28%),
+    linear-gradient(135deg, #0c190c, #050905 68%);
+}
+.editorial-cta-glow {
+  position: absolute;
+  top: -15rem;
+  right: -5rem;
+  width: 34rem;
+  height: 34rem;
+  border-radius: 50%;
+  background: rgba(96, 255, 95, 0.09);
+  filter: blur(100px);
+  pointer-events: none;
+}
+.editorial-scroll-cue { position: relative; z-index: 1; }
+@media (max-width: 640px) {
+  .editorial-orbit-one { width: 8rem; }
+  .editorial-orbit-two { width: 11rem; }
+  .editorial-orbit-three { width: 14rem; }
+  .editorial-hero-emblem { width: 5.25rem; height: 5.25rem; }
+  .editorial-project-symbol { width: 6rem; height: 6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .editorial-orbit,
+  .editorial-project-art,
+  .editorial-hero-art {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   Hybrid editorial system — shared across every CodeForge route.
+   Keeps existing route components and application behaviour intact.
+--------------------------------------------------------------------------- */
+:root {
+  --editorial-ink: #080b08;
+  --editorial-panel: #0d120e;
+  --editorial-panel-raised: #121913;
+  --editorial-line: rgba(190, 214, 184, 0.14);
+  --editorial-copy: #e9eee7;
+  --editorial-muted: #9aa69a;
+  --editorial-accent: #75ed70;
+  --editorial-radius: 12px;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background-color: var(--editorial-ink);
+  background-image:
+    radial-gradient(ellipse at 50% -24%, rgba(91, 160, 78, 0.10), transparent 54%),
+    linear-gradient(180deg, rgba(255,255,255,0.012), transparent 34%);
+  background-attachment: fixed;
+  color: var(--editorial-copy);
+  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+h1, h2, h3, h4 {
+  font-family: "Space Grotesk", "DM Sans", ui-sans-serif, sans-serif;
+  text-wrap: balance;
+}
+.site-shell { isolation: isolate; }
+.site-main { min-width: 0; }
+.site-main > section {
+  position: relative;
+  isolation: isolate;
+}
+.site-main > section:not(:first-child) { scroll-margin-top: 6rem; }
+
+/* Shared surfaces become quiet editorial panels rather than glassmorphism. */
+.site-main .glass,
+.site-main .glass-strong,
+.site-main [class~="glass"],
+.site-main [class~="glass-strong"] {
+  background: linear-gradient(145deg, rgba(18, 25, 19, 0.94), rgba(10, 14, 11, 0.96));
+  border: 1px solid var(--editorial-line);
+  border-radius: var(--editorial-radius);
+  box-shadow: 0 18px 55px rgba(0, 0, 0, 0.16);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.site-main .glass:hover,
+.site-main .glass-strong:hover {
+  border-color: rgba(117, 237, 112, 0.34);
+}
+.site-main .gradient-border::before { display: none; }
+.site-main .gradient-text {
+  background: none;
+  color: var(--editorial-accent);
+  -webkit-text-fill-color: currentColor;
+}
+.site-main [class*="bg-gradient-to-r"] {
+  background-image: none !important;
+  background-color: var(--editorial-accent) !important;
+  color: #071007 !important;
+}
+.site-main [class*="bg-gradient-to-r"]:hover { background-color: #a2f59b !important; }
+.site-main input,
+.site-main textarea,
+.site-main select,
+.site-main [role="combobox"] {
+  border-color: var(--editorial-line);
+  border-radius: 9px;
+  background-color: rgba(5, 9, 6, 0.72);
+}
+.site-main input:focus-visible,
+.site-main textarea:focus-visible,
+.site-main select:focus-visible,
+.site-main button:focus-visible,
+.site-main a:focus-visible,
+.site-main [role="button"]:focus-visible {
+  outline: 2px solid var(--editorial-accent);
+  outline-offset: 3px;
+}
+.site-main a:not([class*="bg-"]) { text-underline-offset: 4px; }
+.site-main .prose-content {
+  color: var(--editorial-copy);
+  max-width: 72ch;
+}
+.site-main .prose-content h1,
+.site-main .prose-content h2,
+.site-main .prose-content h3 { color: var(--editorial-copy); }
+.site-main .prose-content blockquote {
+  border-left-width: 2px;
+  border-left-color: var(--editorial-accent);
+}
+.site-main .prose-content pre {
+  border: 1px solid var(--editorial-line);
+  border-radius: 10px;
+}
+.site-main img { border-radius: 10px; }
+.site-main .shimmer::after { opacity: 0.35; }
+
+/* Admin and dashboard screens use the same typography, borders and spacing
+   language while retaining their existing data tables, controls and tabs. */
+.site-main [role="tablist"] {
+  border-color: var(--editorial-line);
+}
+.site-main [role="tab"][data-state="active"] {
+  background: var(--editorial-accent);
+  color: #071007;
+}
+.site-main table { border-color: var(--editorial-line); }
+.site-main th {
+  color: var(--editorial-copy);
+  background: rgba(255,255,255,0.035);
+}
+.site-main hr { border-color: var(--editorial-line); }
+
+@media (min-width: 768px) {
+  .site-main > section { padding-top: clamp(3.5rem, 6vw, 6rem); }
+}
+@media (max-width: 767px) {
+  body { background-attachment: scroll; }
+  .site-main > section { padding-top: clamp(2.5rem, 9vw, 4rem); }
+  .site-main h1 { letter-spacing: -0.045em; }
+  .site-main .glass,
+  .site-main .glass-strong { border-radius: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .site-main *,
+  .site-main *::before,
+  .site-main *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
