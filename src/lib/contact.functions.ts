@@ -79,11 +79,7 @@ export const submitContactForm = createServerFn({ method: "POST" })
     const honeypot = String(data.get("company") ?? "");
     if (honeypot.trim().length > 0) {
       // Silently "succeed" so the bot doesn't learn its submission was rejected.
-      return {
-      success: true,
-      attachmentWarning: failedAttachments.length > 0,
-      failedAttachmentNames: failedAttachments,
-    };
+      return { success: true };
     }
     const formLoadedAt = Number(data.get("formLoadedAt") ?? 0);
     if (!formLoadedAt || Date.now() - formLoadedAt < MIN_SUBMIT_MS) {
@@ -197,5 +193,9 @@ export const submitContactForm = createServerFn({ method: "POST" })
       console.error("[contact] notification email failed", e);
     }
 
-    return { success: true };
+    return {
+      success: true,
+      attachmentWarning: failedAttachments.length > 0,
+      failedAttachmentNames: failedAttachments,
+    };
   });
