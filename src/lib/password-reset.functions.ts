@@ -44,7 +44,7 @@ export const requestPasswordReset = createServerFn({ method: "POST" })
       }
     }
 
-    if (!adminEmailMatches) return { success: false as const, reason: "invalid_email" as const };
+    if (!adminEmailMatches) return { success: true as const };
 
     const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
     const publishableKey =
