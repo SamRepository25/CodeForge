@@ -19,7 +19,7 @@ export function Navbar() {
   useEffect(() => { setOpen(false); }, [pathname]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/60 bg-background/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-background/55 shadow-[0_8px_30px_rgba(0,0,0,0.18)] backdrop-blur-2xl backdrop-saturate-150">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-5 px-5 py-4 sm:px-8 lg:px-10">
         <Link to="/" className="group flex shrink-0 items-center gap-3" onClick={() => setOpen(false)} aria-label="CodeForge home">
           <img src="/codeforge-logo.webp" alt="" width={36} height={36} className="h-9 w-9 shrink-0 object-contain" />
@@ -52,7 +52,7 @@ export function Navbar() {
       </div>
 
       {open && (
-        <nav id="mobile-primary-navigation" aria-label="Mobile navigation" className="border-t border-border/60 bg-background px-5 py-3 sm:px-8 md:hidden">
+        <nav id="mobile-primary-navigation" aria-label="Mobile navigation" className="border-t border-white/10 bg-background/70 px-5 py-3 backdrop-blur-2xl sm:px-8 md:hidden">
           <div className="mx-auto max-w-7xl">
             {NAV.map((item, index) => {
               const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
