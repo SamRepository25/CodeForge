@@ -35,7 +35,7 @@ export const Route = createFileRoute("/")({
       children: JSON.stringify({
         "@context": "https://schema.org",
         "@type": "Person",
-        name: "CodeForge",
+        name: "B Simak Ahmed",
         url: SITE_URL,
         jobTitle: "Computer Science Student & Developer",
         sameAs: ["https://github.com/SamRepository25", "https://linkedin.com/in/simakahmed"],
@@ -55,6 +55,8 @@ type FeaturedProject = {
   github_url: string | null;
   live_url: string | null;
   coming_soon: boolean | null;
+  image_url?: string | null;
+  long_description?: string | null;
 };
 
 function Home() {
@@ -145,6 +147,7 @@ function Home() {
               <span className="h-1.5 w-1.5 rounded-full bg-electric shadow-[0_0_12px_rgba(96,255,95,0.8)]" />
               CSE STUDENT · DEVELOPER · BUILDER
             </div>
+            <p className="mb-3 text-sm font-semibold tracking-wide text-electric">B SIMAK AHMED</p>
             <h1 className="editorial-display max-w-3xl text-5xl leading-[0.98] tracking-[-0.055em] text-foreground sm:text-6xl md:text-7xl xl:text-[5.5rem]">
               {editMode ? (
                 <EditableText value={heroTitle} onSave={(value) => saveSetting("hero_title", value)}
@@ -211,31 +214,7 @@ function Home() {
                 ))}
               </div>
             </div>
-            <div className="absolute -bottom-5 -left-3 hidden rounded-full border border-border/70 bg-background px-4 py-2 font-mono text-[10px] tracking-[0.12em] text-muted-foreground shadow-xl sm:block">
-              BUILD · LEARN · SHARE
-            </div>
           </motion.div>
-        </div>
-        <div className="editorial-scroll-cue mx-auto flex max-w-7xl items-center gap-3 px-5 pb-7 sm:px-8 lg:px-10">
-          <span className="h-px w-8 bg-electric/60" />
-          <span className="editorial-kicker">Scroll to explore</span>
-          <ArrowDownRight className="h-3.5 w-3.5 text-electric" />
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-10">
-        <div className="grid gap-5 border-y border-border/70 py-7 sm:grid-cols-3 sm:gap-0">
-          {[
-            { number: "01", title: "Build", detail: "Practical projects and experiments." },
-            { number: "02", title: "Learn", detail: "Explore the systems behind technology." },
-            { number: "03", title: "Share", detail: "Document ideas and lessons learned." },
-          ].map((item, index) => (
-            <div key={item.number}
-              className={"flex items-start gap-4 sm:px-6 " + (index === 0 ? "sm:pl-0 " : "") + (index === 2 ? "sm:pr-0 " : "") + (index !== 2 ? "sm:border-r sm:border-border/70" : "")}>
-              <span className="font-mono text-xs text-electric">{item.number}</span>
-              <div><h2 className="editorial-display text-2xl text-foreground">{item.title}</h2><p className="mt-1 text-sm text-muted-foreground">{item.detail}</p></div>
-            </div>
-          ))}
         </div>
       </section>
 
@@ -270,12 +249,12 @@ function Home() {
                   {(primaryProject.tags ?? []).map((tag) => <span key={tag} className="border-b border-border/80 pb-1 pr-2 font-mono text-[11px] text-muted-foreground">{tag}</span>)}
                 </div>
                 <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3">
-                  <Link to="/projects" className="inline-flex items-center gap-2 text-sm font-semibold text-electric transition-colors hover:text-accent">View project details <ArrowUpRightIcon /></Link>
+                  <Link to="/projects/$slug" params={{ slug: primaryProject.slug }} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-electric transition-colors hover:text-accent">Read case study <ArrowUpRightIcon /></Link>
                   {primaryProject.live_url && <a href={primaryProject.live_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">Live project <ExternalLink className="h-3.5 w-3.5" /></a>}
                   {primaryProject.github_url && <a href={primaryProject.github_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">Source <Github className="h-3.5 w-3.5" /></a>}
                 </div>
               </div>
-              <ProjectArtwork index={0} title={primaryProject.title} />
+              <ProjectArtwork index={0} title={primaryProject.title} imageUrl={primaryProject.image_url} />
             </motion.article>
 
             {secondaryProjects.length > 0 && (
@@ -284,13 +263,13 @@ function Home() {
                   <motion.article key={project.id} initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.5, delay: index * 0.08 }}
                     className="group border-t border-border/80 pt-5">
-                    <ProjectArtwork index={index + 1} title={project.title} compact />
+                    <ProjectArtwork index={index + 1} title={project.title} compact imageUrl={project.image_url} />
                     <div className="mt-6 flex items-start justify-between gap-4">
                       <div>
                         <div className="editorial-kicker text-electric">Project / 00{index + 2} · {project.category ?? "Development"}</div>
                         <h3 className="editorial-display mt-3 text-2xl leading-tight text-foreground sm:text-3xl">{project.title}</h3>
                       </div>
-                      <Link to="/projects" aria-label={"View " + project.title + " in all projects"}
+                      <Link to="/projects/$slug" params={{ slug: project.slug }} aria-label={"Read the " + project.title + " case study"}
                         className="mt-1 grid h-10 w-10 shrink-0 place-items-center rounded-full border border-border/80 text-muted-foreground transition-all group-hover:border-electric/50 group-hover:text-electric">
                         <ArrowUpRightIcon />
                       </Link>
@@ -422,8 +401,16 @@ function Home() {
   );
 }
 
-function ProjectArtwork({ index, title, compact = false }: { index: number; title: string; compact?: boolean }) {
+function ProjectArtwork({ index, title, compact = false, imageUrl }: { index: number; title: string; compact?: boolean; imageUrl?: string | null }) {
   const VisualIcon = index === 0 ? ShieldCheck : index === 1 ? CalendarDays : Activity;
+  if (imageUrl) {
+    return (
+      <div className={"relative isolate flex overflow-hidden " + (compact ? "min-h-[180px] rounded-xl sm:min-h-[205px]" : "min-h-[280px] sm:min-h-[350px]")}>
+        <img src={imageUrl} alt={title + " project screenshot"} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background/75 via-transparent to-transparent" />
+      </div>
+    );
+  }
   return (
     <div className={"editorial-project-art relative isolate flex overflow-hidden " + (compact ? "min-h-[180px] rounded-xl sm:min-h-[205px]" : "min-h-[280px] sm:min-h-[350px]")} aria-hidden="true">
       <div className="editorial-art-grid absolute inset-0 opacity-70" aria-hidden="true" />
