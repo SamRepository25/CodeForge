@@ -459,9 +459,9 @@ svg {
 .editorial-kicker {
   color: var(--color-muted-foreground);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.16em;
   line-height: 1.6;
   text-transform: uppercase;
 }
