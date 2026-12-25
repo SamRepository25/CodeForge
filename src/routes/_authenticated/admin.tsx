@@ -1,4 +1,4 @@
-import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -51,12 +51,6 @@ export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [{ title: "Admin — CodeForge" }, { name: "robots", content: "noindex, nofollow" }],
   }),
-  beforeLoad: async () => {
-    const { data: u } = await supabase.auth.getUser();
-    if (!u.user) throw redirect({ to: "/auth" });
-    const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", u.user.id);
-    if (!(roles ?? []).some((r) => r.role === "admin")) throw redirect({ to: "/dashboard" });
-  },
   component: Admin,
 });
 
@@ -96,20 +90,59 @@ const navItems = [
 type AdminTab = (typeof navItems)[number][0];
 
 function Admin() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
+  const access = useQuery({
+    queryKey: ["admin-access", user?.id ?? "anonymous"],
+    enabled: !authLoading,
+    retry: false,
+    queryFn: async () => {
+      if (!user) return false;
+      const { data: roles, error } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id);
+      return !error && (roles ?? []).some((role) => role.role === "admin");
+    },
+  });
+  const isAdmin = access.data === true;
   const [tab, setTab] = useState<AdminTab>("overview");
-  const messages = useQuery({ queryKey: ["admin-messages"], queryFn: async () => { const { data, error } = await supabase.from("contact_messages").select("id,name,email,subject,message,status,created_at,contact_attachments(id,file_name,mime_type,size_bytes,storage_path)").order("created_at", { ascending: false }); if (error) throw error; return (data ?? []) as ContactMessage[]; } });
-  const posts = useQuery({ queryKey: ["admin-posts"], queryFn: async () => { const { data, error } = await supabase.from("posts").select("*").order("created_at", { ascending: false }); if (error) throw error; return data ?? []; } });
-  const projects = useQuery({ queryKey: ["admin-projects"], queryFn: async () => { const { data, error } = await supabase.from("projects").select("*").order("order_index", { ascending: true }); if (error) throw error; return (data ?? []) as Project[]; } });
-  const education = useQuery({ queryKey: ["admin-education"], queryFn: async () => { const { data, error } = await supabase.from("education").select("*").order("order_index", { ascending: true }); if (error) throw error; return (data ?? []) as TimelineItem[]; } });
-  const experience = useQuery({ queryKey: ["admin-experience"], queryFn: async () => { const { data, error } = await supabase.from("experience").select("*").order("order_index", { ascending: true }); if (error) throw error; return (data ?? []) as TimelineItem[]; } });
-  const comments = useQuery({ queryKey: ["admin-comments"], queryFn: async () => { const { data, error } = await supabase.from("guest_comments").select("*").order("created_at", { ascending: false }); if (error) throw error; return data ?? []; } });
-  const settings = useQuery({ queryKey: ["admin-site-settings"], queryFn: async () => { const { data, error } = await supabase.from("site_settings").select("*").order("key", { ascending: true }); if (error) throw error; return data ?? []; } });
-  const media = useQuery({ queryKey: ["admin-media"], queryFn: async () => { const { data, error } = await supabase.storage.from("site-media").list("", { limit: 100, sortBy: { column: "updated_at", order: "desc" } }); if (error) throw error; return (data ?? []) as MediaFile[]; } });
+  const messages = useQuery({ queryKey: ["admin-messages"], queryFn: async () => { const { data, error } = await supabase.from("contact_messages").select("id,name,email,subject,message,status,created_at,contact_attachments(id,file_name,mime_type,size_bytes,storage_path)").order("created_at", { ascending: false, enabled: isAdmin }); if (error) throw error; return (data ?? []) as ContactMessage[]; } });
+  const posts = useQuery({ queryKey: ["admin-posts"], queryFn: async () => { const { data, error } = await supabase.from("posts").select("*").order("created_at", { ascending: false, enabled: isAdmin }); if (error) throw error; return data ?? []; } });
+  const projects = useQuery({ queryKey: ["admin-projects"], queryFn: async () => { const { data, error } = await supabase.from("projects").select("*").order("order_index", { ascending: true, enabled: isAdmin }); if (error) throw error; return (data ?? []) as Project[]; } });
+  const education = useQuery({ queryKey: ["admin-education"], queryFn: async () => { const { data, error } = await supabase.from("education").select("*").order("order_index", { ascending: true, enabled: isAdmin }); if (error) throw error; return (data ?? []) as TimelineItem[]; } });
+  const experience = useQuery({ queryKey: ["admin-experience"], queryFn: async () => { const { data, error } = await supabase.from("experience").select("*").order("order_index", { ascending: true, enabled: isAdmin }); if (error) throw error; return (data ?? []) as TimelineItem[]; } });
+  const comments = useQuery({ queryKey: ["admin-comments"], queryFn: async () => { const { data, error } = await supabase.from("guest_comments").select("*").order("created_at", { ascending: false, enabled: isAdmin }); if (error) throw error; return data ?? []; } });
+  const settings = useQuery({ queryKey: ["admin-site-settings"], queryFn: async () => { const { data, error } = await supabase.from("site_settings").select("*").order("key", { ascending: true, enabled: isAdmin }); if (error) throw error; return data ?? []; } });
+  const media = useQuery({ queryKey: ["admin-media"], queryFn: async () => { const { data, error } = await supabase.storage.from("site-media").list("", { limit: 100, sortBy: { column: "updated_at", order: "desc" }, enabled: isAdmin }); if (error) throw error; return (data ?? []) as MediaFile[]; } });
   const refreshAll = () => { void Promise.all([messages.refetch(), posts.refetch(), projects.refetch(), education.refetch(), experience.refetch(), comments.refetch(), settings.refetch(), media.refetch()]); };
   const stats: AdminStats = useMemo(() => ({ posts: posts.data?.length ?? 0, published: posts.data?.filter((p) => p.published).length ?? 0, projects: projects.data?.length ?? 0, messages: messages.data?.length ?? 0, unread: messages.data?.filter((m) => m.status === "unread").length ?? 0, comments: comments.data?.length ?? 0, pendingComments: comments.data?.filter((c) => !c.approved).length ?? 0, views: posts.data?.reduce((sum, p) => sum + (p.views ?? 0), 0) ?? 0 }), [posts.data, projects.data, messages.data, comments.data]);
   const recordActivity = async (action: string, resource: string, resourceId?: string) => { if (!user) return; await recordAdminAudit(action, resource, resourceId); };
   const selectTab = (value: string) => setTab(value as AdminTab);
+
+  if (authLoading || access.isLoading) {
+    return <SiteLayout><section className="mx-auto flex min-h-[55vh] max-w-3xl flex-col items-center justify-center px-5 text-center">
+      <ShieldCheck className="h-10 w-10 text-electric" />
+      <h1 className="mt-5 font-display text-3xl font-bold">Checking access…</h1>
+      <p className="mt-2 text-sm text-muted-foreground">Verifying administrator permissions.</p>
+    </section></SiteLayout>;
+  }
+
+  if (!isAdmin) {
+    return <SiteLayout><section className="mx-auto flex min-h-[65vh] max-w-3xl flex-col items-center justify-center px-5 text-center">
+      <div className="grid h-16 w-16 place-items-center rounded-full border border-red-500/30 bg-red-500/10 text-red-400">
+        <ShieldCheck className="h-8 w-8" />
+      </div>
+      <p className="mt-6 font-mono text-xs uppercase tracking-[0.22em] text-red-400">403 · Restricted area</p>
+      <h1 className="mt-3 font-display text-4xl font-bold text-foreground">Access Denied</h1>
+      <p className="mt-3 max-w-md text-sm leading-7 text-muted-foreground">
+        This area is restricted to CodeForge administrators. You do not have permission to view the Admin Control Center.
+      </p>
+      <div className="mt-7 flex flex-wrap justify-center gap-3">
+        <Button asChild variant="outline" className="rounded-full"><Link to="/">Back to Home</Link></Button>
+        {!user && <Button asChild className="rounded-full bg-electric text-background hover:bg-accent"><Link to="/auth">Sign in</Link></Button>}
+      </div>
+    </section></SiteLayout>;
+  }
 
   return <SiteLayout><section className="mx-auto max-w-[1500px] px-4 pt-8 pb-20">
     <div className="flex flex-wrap items-center justify-between gap-4"><Link to="/dashboard" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" /> Dashboard</Link><Button size="sm" variant="outline" className="rounded-xl" onClick={refreshAll}><RefreshCw className="mr-1.5 h-4 w-4" /> Refresh</Button></div>
