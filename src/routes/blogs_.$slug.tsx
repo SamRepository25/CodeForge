@@ -23,13 +23,22 @@ function toSafeJsonLd(value: unknown): string {
 
 export const Route = createFileRoute("/blogs_/$slug")({
   loader: async ({ params }) => {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("posts")
-      .select("title,excerpt,cover_image,created_at,updated_at,tags,reading_time")
+      .select("*")
       .eq("slug", params.slug)
       .eq("published", true)
       .maybeSingle();
-    return { meta: data };
+    if (error) throw error;
+    if (!data) return { meta: null };
+
+    const { data: author } = await supabase
+      .from("profiles")
+      .select("display_name, username")
+      .eq("id", data.author_id)
+      .maybeSingle();
+
+    return { meta: { ...data, profiles: author ?? null } };
   },
   head: ({ params, loaderData }) => {
     const url = `https://codeforgedev.vercel.app/blogs/${params.slug}`;
@@ -65,7 +74,7 @@ export const Route = createFileRoute("/blogs_/$slug")({
                 datePublished: m.created_at,
                 dateModified: m.updated_at ?? m.created_at,
                 keywords: (m.tags ?? []).join(", "),
-                author: { "@type": "Person", name: "CodeForge" },
+                author: { "@type": "Person", name: "B SIMAK AHMED" },
                 publisher: { "@type": "Organization", name: "CodeForge" },
                 mainEntityOfPage: url,
               }),
@@ -101,8 +110,11 @@ function PostPage() {
   }, []);
 
 
+const loaderData = Route.useLoaderData();
 const post = useQuery({
   queryKey: ["post", slug],
+  staleTime: 60_000,
+  initialData: loaderData.meta ?? undefined,
   queryFn: async () => {
     const { data, error } = await supabase
       .from("posts")
