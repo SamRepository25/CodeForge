@@ -116,13 +116,13 @@ function ContactPage() {
 
   return (
     <SiteLayout>
-      <section className="mx-auto max-w-2xl px-4 py-16 sm:py-24">
-        <div className="text-center">
-          <div className="text-xs uppercase tracking-[0.18em] text-electric">Contact</div>
-          <h1 className="mt-2 font-display text-4xl font-bold gradient-text sm:text-5xl">
+      <section className="mx-auto max-w-3xl px-4 py-16 sm:py-20">
+        <div className="mb-8 max-w-2xl">
+          <div className="editorial-kicker text-electric">Contact</div>
+          <h1 className="editorial-display mt-3 text-4xl leading-tight text-foreground sm:text-5xl">
             Get in touch
           </h1>
-          <p className="mt-3 text-muted-foreground">
+          <p className="mt-4 max-w-xl text-base leading-7 text-muted-foreground">
             Have a project, opportunity, or question? Send a message below — I usually reply within
             a few days.
           </p>
@@ -130,7 +130,7 @@ function ContactPage() {
 
         <form
           onSubmit={handleSubmit}
-          className="glass mt-10 space-y-5 rounded-2xl p-6 sm:p-8"
+          className="glass space-y-5 rounded-2xl p-6 sm:p-8"
           noValidate
         >
           {/* Honeypot — hidden from real visitors, bots tend to fill every field */}

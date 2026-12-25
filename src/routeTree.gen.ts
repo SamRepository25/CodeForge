@@ -20,6 +20,7 @@ import { Route as MfaSetupRouteImport } from './routes/mfa-setup'
 import { Route as MfaVerifyRouteImport } from './routes/mfa-verify'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as ProjectsRouteImport } from './routes/projects'
+import { Route as ProjectsSlugRouteImport } from './routes/projects_.$slug'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ResumeAccessRouteImport } from './routes/resume-access'
 import { Route as TermsRouteImport } from './routes/terms'
@@ -84,6 +85,11 @@ const ProjectsRoute = ProjectsRouteImport.update({
   path: '/projects',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProjectsSlugRoute = ProjectsSlugRouteImport.update({
+  id: '/projects_/$slug',
+  path: '/projects/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -143,6 +149,7 @@ export interface FileRoutesByFullPath {
   '/mfa-verify': typeof MfaVerifyRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/projects': typeof ProjectsRoute
+  '/projects/$slug': typeof ProjectsSlugRoute
   '/reset-password': typeof ResetPasswordRoute
   '/resume-access': typeof ResumeAccessRoute
   '/terms': typeof TermsRoute
@@ -164,6 +171,7 @@ export interface FileRoutesByTo {
   '/mfa-verify': typeof MfaVerifyRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/projects': typeof ProjectsRoute
+  '/projects/$slug': typeof ProjectsSlugRoute
   '/reset-password': typeof ResetPasswordRoute
   '/resume-access': typeof ResumeAccessRoute
   '/terms': typeof TermsRoute
@@ -187,6 +195,7 @@ export interface FileRoutesById {
   '/mfa-verify': typeof MfaVerifyRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/projects': typeof ProjectsRoute
+  '/projects_/$slug': typeof ProjectsSlugRoute
   '/reset-password': typeof ResetPasswordRoute
   '/resume-access': typeof ResumeAccessRoute
   '/terms': typeof TermsRoute
@@ -210,6 +219,7 @@ export interface FileRouteTypes {
     | '/mfa-verify'
     | '/privacy-policy'
     | '/projects'
+    | '/projects/$slug'
     | '/reset-password'
     | '/resume-access'
     | '/terms'
@@ -231,6 +241,7 @@ export interface FileRouteTypes {
     | '/mfa-verify'
     | '/privacy-policy'
     | '/projects'
+    | '/projects/$slug'
     | '/reset-password'
     | '/resume-access'
     | '/terms'
@@ -253,6 +264,7 @@ export interface FileRouteTypes {
     | '/mfa-verify'
     | '/privacy-policy'
     | '/projects'
+    | '/projects_/$slug'
     | '/reset-password'
     | '/resume-access'
     | '/terms'
@@ -276,6 +288,7 @@ export interface RootRouteChildren {
   MfaVerifyRoute: typeof MfaVerifyRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   ProjectsRoute: typeof ProjectsRoute
+  ProjectsSlugRoute: typeof ProjectsSlugRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ResumeAccessRoute: typeof ResumeAccessRoute
   TermsRoute: typeof TermsRoute
@@ -360,6 +373,13 @@ declare module '@tanstack/react-router' {
       path: '/projects'
       fullPath: '/projects'
       preLoaderRoute: typeof ProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects_/$slug': {
+      id: '/projects_/$slug'
+      path: '/projects/$slug'
+      fullPath: '/projects/$slug'
+      preLoaderRoute: typeof ProjectsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -469,6 +489,7 @@ const rootRouteChildren: RootRouteChildren = {
   MfaVerifyRoute: MfaVerifyRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   ProjectsRoute: ProjectsRoute,
+  ProjectsSlugRoute: ProjectsSlugRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ResumeAccessRoute: ResumeAccessRoute,
   TermsRoute: TermsRoute,

@@ -35,7 +35,7 @@ export const Route = createFileRoute("/blogs_/$slug")({
     const url = `https://codeforgedev.vercel.app/blogs/${params.slug}`;
     const m = loaderData?.meta;
     const title = m?.title ? `${m.title} — CodeForge` : "Article — CodeForge";
-    const description = m?.excerpt ?? "Technical article on the CodeForge blogs.";
+    const description = m?.excerpt ?? "Technical article from the CodeForge Journal.";
     const image = m?.cover_image ?? "https://codeforgedev.vercel.app/og-image.png";
     return {
       meta: [
@@ -220,7 +220,7 @@ const post = useQuery({
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Button onClick={() => void post.refetch()} className="rounded-lg">Try again</Button>
               <Button asChild variant="outline" className="rounded-lg">
-                <Link to="/blogs">Back to blogs</Link>
+                <Link to="/blogs">Back to Journal</Link>
               </Button>
             </div>
           </div>
