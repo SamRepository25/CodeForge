@@ -116,8 +116,9 @@ const post = useQuery({
       throw error;
     }
 
-    if (!data) throw notFound();
-
+    // A missing published post is handled by the page's empty state.
+    // Throwing a router notFound() object inside React Query hides the route
+    // failure from the router and previously resulted in a blank page.
     return data;
   },
 });
@@ -194,7 +195,47 @@ const post = useQuery({
   }, [post.data?.id]);
 
   if (post.isLoading) return <SiteLayout><div className="mx-auto max-w-3xl px-4 py-20"><div className="glass h-96 rounded-2xl shimmer" /></div></SiteLayout>;
-  if (!post.data) return null;
+
+  if (post.isError) {
+    return (
+      <SiteLayout>
+        <main className="mx-auto max-w-3xl px-4 py-24 text-center">
+          <div className="glass rounded-2xl p-8 sm:p-12">
+            <h1 className="font-display text-2xl font-bold">This article couldn’t be loaded</h1>
+            <p className="mt-3 text-sm text-muted-foreground">
+              Something went wrong while loading this article. Please try again.
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <Button onClick={() => void post.refetch()} className="rounded-lg">Try again</Button>
+              <Button asChild variant="outline" className="rounded-lg">
+                <Link to="/blogs">Back to blogs</Link>
+              </Button>
+            </div>
+          </div>
+        </main>
+      </SiteLayout>
+    );
+  }
+
+  if (!post.data) {
+    return (
+      <SiteLayout>
+        <main className="mx-auto max-w-3xl px-4 py-24 text-center">
+          <div className="glass rounded-2xl p-8 sm:p-12">
+            <h1 className="font-display text-2xl font-bold">Article not found</h1>
+            <p className="mt-3 text-sm text-muted-foreground">
+              This article may have been unpublished or the link may be incorrect.
+            </p>
+            <div className="mt-6">
+              <Button asChild variant="outline" className="rounded-lg">
+                <Link to="/blogs">Back to blogs</Link>
+              </Button>
+            </div>
+          </div>
+        </main>
+      </SiteLayout>
+    );
+  }
   const p = post.data;
 
   const toggleLike = async () => {
