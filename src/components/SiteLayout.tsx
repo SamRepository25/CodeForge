@@ -6,7 +6,7 @@ export function SiteLayout({ children, showChrome = true }: { children: ReactNod
   return (
     <div className="site-shell relative flex min-h-screen flex-col">
       {showChrome && <Navbar />}
-      <main className="site-main flex-1">{children}</main>
+      <main className="site-main flex flex-1 flex-col">{children}</main>
       {showChrome && <Footer />}
     </div>
   );
