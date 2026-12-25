@@ -106,6 +106,7 @@ function Home() {
   };
 
   const s = settings.data ?? {};
+  const displayName = s.about_name?.trim() || "B SIMAK AHMED";
   const savedHeroTitle = s.hero_title?.trim();
   const legacyHeroTitles = ["Build, learn and share.", "Build, learn, and share."];
   const heroTitle = !savedHeroTitle || legacyHeroTitles.includes(savedHeroTitle)
@@ -147,7 +148,7 @@ function Home() {
               <span className="h-1.5 w-1.5 rounded-full bg-electric shadow-[0_0_12px_rgba(96,255,95,0.8)]" />
               CSE STUDENT · DEVELOPER · BUILDER
             </div>
-            <p className="mb-3 text-sm font-semibold tracking-wide text-electric">B SIMAK AHMED</p>
+            <p className="mb-3 text-sm font-semibold tracking-wide text-electric"><EditableText value={displayName} onSave={(value) => saveSetting("about_name", value)} as="span" /></p>
             <h1 className="editorial-display max-w-3xl text-5xl leading-[0.98] tracking-[-0.055em] text-foreground sm:text-6xl md:text-7xl xl:text-[5.5rem]">
               {editMode ? (
                 <EditableText value={heroTitle} onSave={(value) => saveSetting("hero_title", value)}
@@ -162,7 +163,7 @@ function Home() {
             </h1>
             <p className="mt-7 max-w-xl text-base leading-8 text-muted-foreground sm:text-lg">
               <EditableText
-                value={s.hero_description ?? "A personal space for projects, experiments, technical notes, and the things I'm learning along the way."}
+                value={s.hero_description ?? "I'm a computer science student building security and systems tools, exploring technology and sharing what I learn along the way."}
                 onSave={(value) => saveSetting("hero_description", value)}
                 as="span" multiline
               />
@@ -189,15 +190,15 @@ function Home() {
               <div className="absolute inset-0 editorial-art-grid opacity-60" aria-hidden="true" />
               <div className="relative z-10 flex items-center justify-between border-b border-white/10 pb-4">
                 <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground">CodeForge / Field Notes</span>
-                <span className="font-mono text-[10px] text-electric">CF—001</span>
+                
               </div>
               <div className="relative z-10 flex min-h-[245px] items-center justify-center py-8 sm:min-h-[290px]">
                 <div className="editorial-orbit editorial-orbit-one" />
                 <div className="editorial-orbit editorial-orbit-two" />
                 <div className="editorial-orbit editorial-orbit-three" />
                 <div className="editorial-hero-emblem"><ShieldCheck className="h-12 w-12 text-electric sm:h-14 sm:w-14" strokeWidth={1.25} /></div>
-                <span className="absolute left-[7%] top-[18%] font-mono text-[9px] tracking-[0.18em] text-muted-foreground">SECURE BY DESIGN</span>
-                <span className="absolute bottom-[15%] right-[4%] font-mono text-[9px] tracking-[0.18em] text-muted-foreground">SYSTEMS / 01</span>
+                
+                
                 <span className="absolute right-[12%] top-[22%] h-2 w-2 rounded-full bg-electric shadow-[0_0_18px_rgba(96,255,95,0.8)]" />
                 <span className="absolute bottom-[24%] left-[13%] h-1.5 w-1.5 rounded-full bg-accent" />
               </div>
@@ -416,13 +417,13 @@ function ProjectArtwork({ index, title, compact = false, imageUrl }: { index: nu
       <div className="editorial-art-grid absolute inset-0 opacity-70" aria-hidden="true" />
       <div className="relative z-10 flex w-full flex-col justify-between p-6 sm:p-8">
         <div className="flex items-center justify-between">
-          <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">Project study / visual motif</span>
+          <span className="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">Project study / visual motif</span>
           <span className="font-mono text-[10px] text-electric">0{index + 1}</span>
         </div>
         <div className="flex items-center justify-center py-5"><div className="editorial-project-symbol"><VisualIcon className={compact ? "h-10 w-10" : "h-14 w-14"} strokeWidth={1.1} /></div></div>
         <div className="flex items-end justify-between gap-4">
-          <div className="max-w-[75%]"><div className="font-mono text-[9px] uppercase tracking-[0.2em] text-electric/80">CodeForge / Selected work</div><div className="mt-2 line-clamp-2 text-sm font-medium text-foreground sm:text-base">{title}</div></div>
-          <div className="hidden font-mono text-[9px] text-muted-foreground sm:block">FIELD<br />NOTES</div>
+          <div className="max-w-[75%]"><div className="font-mono text-xs uppercase tracking-[0.16em] text-electric/80">CodeForge / Selected work</div><div className="mt-2 line-clamp-2 text-sm font-medium text-foreground sm:text-base">{title}</div></div>
+          <div className="hidden font-mono text-xs text-muted-foreground sm:block">FIELD<br />NOTES</div>
         </div>
       </div>
     </div>
