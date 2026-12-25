@@ -720,3 +720,38 @@ h1, h2, h3, h4 {
 .site-main > .editorial-hero {
   padding-top: 0;
 }
+
+/* --------------------------------------------------------------------------
+   Global network-topology atmosphere
+   A quiet connected-node pattern sits behind every SiteLayout page.
+   Decorative only: it never intercepts input or changes page content.
+--------------------------------------------------------------------------- */
+.site-shell {
+  position: relative;
+  isolation: isolate;
+}
+.site-shell::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  opacity: 0.62;
+  background-image:
+    radial-gradient(ellipse at 14% 22%, rgba(117, 237, 112, 0.075), transparent 32%),
+    radial-gradient(ellipse at 86% 72%, rgba(117, 237, 112, 0.055), transparent 34%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='560' viewBox='0 0 720 560' fill='none'%3E%3Cg stroke='%2375ed70' stroke-opacity='.13' stroke-width='1'%3E%3Cpath d='M42 82 148 132 238 72 344 148 455 96 570 158 674 92M42 82 68 242 178 286 238 72M148 132 178 286 300 350 344 148M344 148 405 280 570 158 624 330 674 92M455 96 505 28 674 92M68 242 42 420 166 490 300 350 405 280 520 430 624 330M178 286 166 490M300 350 330 520 520 430M624 330 674 478 520 430'/%3E%3C/g%3E%3Cg fill='%2375ed70' fill-opacity='.48'%3E%3Ccircle cx='42' cy='82' r='2.4'/%3E%3Ccircle cx='148' cy='132' r='2'/%3E%3Ccircle cx='238' cy='72' r='2.5'/%3E%3Ccircle cx='344' cy='148' r='2.6'/%3E%3Ccircle cx='455' cy='96' r='2'/%3E%3Ccircle cx='570' cy='158' r='2.4'/%3E%3Ccircle cx='674' cy='92' r='2'/%3E%3Ccircle cx='68' cy='242' r='2'/%3E%3Ccircle cx='178' cy='286' r='2.5'/%3E%3Ccircle cx='300' cy='350' r='2'/%3E%3Ccircle cx='405' cy='280' r='2.4'/%3E%3Ccircle cx='624' cy='330' r='2.4'/%3E%3Ccircle cx='42' cy='420' r='2'/%3E%3Ccircle cx='166' cy='490' r='2.2'/%3E%3Ccircle cx='330' cy='520' r='2'/%3E%3Ccircle cx='520' cy='430' r='2.5'/%3E%3Ccircle cx='674' cy='478' r='2'/%3E%3Ccircle cx='505' cy='28' r='2'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: auto, auto, 720px 560px;
+  background-position: center, center, center top;
+  background-repeat: no-repeat, no-repeat, repeat;
+  mask-image: linear-gradient(to bottom, black 0%, rgba(0,0,0,.72) 58%, transparent 100%);
+}
+@media (max-width: 767px) {
+  .site-shell::before {
+    opacity: 0.42;
+    background-size: auto, auto, 560px 435px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-shell::before { transition: none; }
+}
