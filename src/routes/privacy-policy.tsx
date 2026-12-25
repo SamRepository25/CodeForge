@@ -93,9 +93,14 @@ function PrivacyPolicyPage() {
                 applies to the owner's admin account, not to public visitors.
               </li>
               <li>
-                <strong className="text-foreground">Local/session storage.</strong> The browser may
-                store a Supabase authentication session token locally on the device used to sign in
-                to the admin dashboard. This is not used for visitor tracking.
+                <strong className="text-foreground">Local storage.</strong> Blog pages store a
+                randomly generated visitor ID under the browser key
+                <code className="mx-1 rounded bg-muted px-1 py-0.5">codeforge_visitor_id</code>
+                so likes and bookmarks can be associated with the same browser across visits.
+                This ID is stored only in that browser and is not a name, email address, or
+                cross-site tracking identifier. The browser may also store a Supabase
+                authentication session token locally on the device used to sign in to the admin
+                dashboard.
               </li>
             </ul>
           </section>
