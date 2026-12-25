@@ -714,3 +714,9 @@ h1, h2, h3, h4 {
     scroll-behavior: auto !important;
   }
 }
+
+/* The homepage hero already controls its own top spacing. Prevent the
+   shared page-section rhythm from adding a second gap below the navbar. */
+.site-main > .editorial-hero {
+  padding-top: 0;
+}
