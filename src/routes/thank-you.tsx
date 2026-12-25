@@ -30,13 +30,13 @@ function ThankYouPage() {
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link
             to="/"
-            className="rounded-xl bg-gradient-to-r from-violet to-electric px-5 py-2.5 text-sm font-semibold text-white"
+            className="inline-flex min-h-11 items-center rounded-xl bg-gradient-to-r from-violet to-electric px-5 py-2.5 text-sm font-semibold text-white"
           >
             Back to home
           </Link>
           <Link
             to="/projects"
-            className="rounded-xl border border-border/60 px-5 py-2.5 text-sm font-semibold text-muted-foreground hover:text-foreground"
+            className="inline-flex min-h-11 items-center rounded-xl border border-border/60 px-5 py-2.5 text-sm font-semibold text-muted-foreground hover:text-foreground"
           >
             View projects
           </Link>
