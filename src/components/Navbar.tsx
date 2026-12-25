@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { LayoutDashboard, Menu, ShieldCheck, X } from "lucide-react";
+import { LayoutDashboard, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -22,9 +22,7 @@ export function Navbar() {
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/85 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-5 px-5 py-4 sm:px-8 lg:px-10">
         <Link to="/" className="group flex shrink-0 items-center gap-3" onClick={() => setOpen(false)} aria-label="CodeForge home">
-          <span className="grid h-9 w-9 place-items-center rounded-full border border-electric/30 text-electric transition-colors group-hover:bg-electric/10">
-            <ShieldCheck className="h-[18px] w-[18px]" strokeWidth={1.6} />
-          </span>
+          <img src="/codeforge-logo.webp" alt="" width={36} height={36} className="h-9 w-9 shrink-0 object-contain" />
           <span className="flex flex-col leading-none">
             <span className="font-display text-lg font-semibold tracking-tight text-foreground">CodeForge<span className="text-electric">.</span></span>
             <span className="mt-1.5 hidden text-[9px] font-medium uppercase tracking-[0.2em] text-muted-foreground sm:block">Forge ideas into reality</span>
