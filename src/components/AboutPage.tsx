@@ -260,7 +260,7 @@ export function AboutPage() {
     <SiteLayout>
       {/* Hero */}
       <section className="mx-auto max-w-5xl px-4 pt-20 pb-12">
-        <div className="grid items-center gap-10 md:grid-cols-[1fr_auto]">
+        <div className="mx-auto max-w-3xl">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full glass px-3 py-1.5 text-xs">
               <Sparkles className="h-3.5 w-3.5 text-violet" /> About me
@@ -329,32 +329,8 @@ export function AboutPage() {
               </p>
             )}
           </div>
-          <div className="relative mx-auto w-full max-w-[300px] md:mx-0 md:max-w-[320px]">
-            <div className="absolute -inset-3 rounded-[2rem] border border-electric/20 bg-electric/[0.03]" />
-            <div className="absolute -inset-6 rounded-[2.25rem] border border-border/50" />
-            <div className="relative isolate aspect-square overflow-hidden rounded-[1.65rem] border border-electric/25 bg-[#071510] shadow-[0_24px_80px_-28px_rgba(16,185,129,0.35)]">
-              <div className="absolute inset-0 opacity-50" style={{ backgroundImage: "linear-gradient(rgba(52,211,153,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(52,211,153,.09) 1px, transparent 1px)", backgroundSize: "28px 28px" }} />
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(16,185,129,0.2),transparent_62%)]" />
-              <picture>
-                <source srcSet="/images/about-illustration.webp" type="image/webp" />
-                <img
-                  src="/images/about-illustration.png"
-                  alt="CodeForge cybersecurity and systems illustration"
-                  width={320}
-                  height={320}
-                  loading="lazy"
-                  decoding="async"
-                  className="relative z-10 h-full w-full object-contain p-5 transition-transform duration-700 hover:scale-[1.04]"
-                />
-              </picture>
-              <div className="absolute inset-x-0 bottom-0 z-20 flex items-center justify-between border-t border-electric/20 bg-[#06110dcc] px-4 py-3 backdrop-blur-md">
-                <span className="font-mono text-xs font-semibold tracking-[0.18em] text-emerald-200">CODEFORGE</span>
-                <span className="font-mono text-[11px] tracking-wider text-emerald-100/60">SYSTEMS / SECURITY</span>
-              </div>
-            </div>
-          </div>
-        </div>{" "}
-        {/* closes grid */}
+
+        </div>
       </section>
       <EntrySection
         table="experience"
