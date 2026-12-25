@@ -106,20 +106,32 @@ const post = useQuery({
   queryFn: async () => {
     const { data, error } = await supabase
       .from("posts")
-      .select("*, profiles(display_name, username)")
+      .select("*")
       .eq("slug", slug)
       .eq("published", true)
       .maybeSingle();
 
     if (error) {
-      console.error(error);
+      console.error("[CodeForge] Failed to load blog post:", error);
       throw error;
     }
 
-    // A missing published post is handled by the page's empty state.
-    // Throwing a router notFound() object inside React Query hides the route
-    // failure from the router and previously resulted in a blank page.
-    return data;
+    // Fetch the author separately instead of relying on PostgREST's embedded
+    // relationship inference. A missing/stale FK relationship must not make
+    // an otherwise valid published article fail to load.
+    if (!data) return null;
+
+    const { data: author, error: authorError } = await supabase
+      .from("profiles")
+      .select("display_name, username")
+      .eq("id", data.author_id)
+      .maybeSingle();
+
+    if (authorError) {
+      console.warn("[CodeForge] Could not load blog author profile:", authorError);
+    }
+
+    return { ...data, profiles: author ?? null };
   },
 });
   const likes = useQuery({
