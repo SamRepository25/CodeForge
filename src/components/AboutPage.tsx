@@ -329,20 +329,6 @@ export function AboutPage() {
               </p>
             )}
           </div>
-          <div className="float-slow relative h-56 w-56 overflow-hidden rounded-[2.5rem]">
-            <picture>
-              <source srcSet="/images/about-illustration.webp" type="image/webp" />
-              <img
-                src="/images/about-illustration.png"
-                alt="CodeForge Illustration"
-                width={224}
-                height={224}
-                loading="lazy"
-                decoding="async"
-                className="h-full w-full object-cover"
-              />
-            </picture>
-          </div>
         </div>{" "}
         {/* closes grid */}
       </section>
