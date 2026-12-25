@@ -161,7 +161,12 @@ function MfaVerify() {
       });
 
       if (!verifyError) {
-        await clearMfaLockout({ data: { accessToken } });
+        const { data: freshSession, error: sessionError } = await supabase.auth.getSession();
+        const freshAccessToken = freshSession.session?.access_token;
+        if (sessionError || !freshAccessToken) {
+          throw new Error("Unable to refresh the verified session.");
+        }
+        await clearMfaLockout({ data: { accessToken: freshAccessToken } });
 
         const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
         if (aal?.currentLevel !== "aal2") {
