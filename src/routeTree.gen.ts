@@ -171,7 +171,7 @@ export interface FileRoutesByTo {
   '/mfa-verify': typeof MfaVerifyRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/projects': typeof ProjectsRoute
-  '/projects_/$slug': typeof ProjectsSlugRoute
+  '/projects/$slug': typeof ProjectsSlugRoute
   '/reset-password': typeof ResetPasswordRoute
   '/resume-access': typeof ResumeAccessRoute
   '/terms': typeof TermsRoute
@@ -195,6 +195,7 @@ export interface FileRoutesById {
   '/mfa-verify': typeof MfaVerifyRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/projects': typeof ProjectsRoute
+  '/projects_/$slug': typeof ProjectsSlugRoute
   '/reset-password': typeof ResetPasswordRoute
   '/resume-access': typeof ResumeAccessRoute
   '/terms': typeof TermsRoute
@@ -263,7 +264,7 @@ export interface FileRouteTypes {
     | '/mfa-verify'
     | '/privacy-policy'
     | '/projects'
-    | '/projects/$slug'
+    | '/projects_/$slug'
     | '/reset-password'
     | '/resume-access'
     | '/terms'
