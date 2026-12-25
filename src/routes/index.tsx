@@ -109,12 +109,12 @@ function Home() {
       <section className="relative isolate overflow-hidden pt-16 pb-20 md:pt-20 md:pb-24">
         <div className="absolute inset-0 grid-bg" aria-hidden />
         <div className="relative mx-auto max-w-7xl px-4">
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="mx-auto max-w-5xl text-center">
-            <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-medium shadow-lg shadow-black/10 backdrop-blur-xl">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="mx-auto max-w-6xl text-left">
+            <div className="inline-flex items-center gap-2 rounded-full border border-electric/20 bg-electric/[0.07] px-4 py-2 text-xs font-medium text-foreground shadow-lg shadow-black/10 backdrop-blur-xl">
               <Sparkles className="h-3.5 w-3.5 text-violet" />
               <span className="text-muted-foreground">CSE Student • Developer • Builder</span>
             </div>
-            <h1 className="mt-7 font-display text-5xl font-bold leading-[1.04] tracking-tight sm:text-6xl md:text-7xl lg:text-8xl">
+            <h1 className="mt-7 max-w-4xl font-display text-5xl font-bold leading-[1.04] tracking-tight sm:text-6xl md:text-7xl lg:text-8xl">
               {editMode ? (
                 <EditableText value={heroTitle} onSave={(v) => saveSetting("hero_title", v)} as="span" className="font-display text-5xl font-bold leading-[1.04] tracking-tight sm:text-6xl md:text-7xl lg:text-8xl" />
               ) : (() => {
@@ -128,13 +128,13 @@ function Home() {
             <p className="mx-auto mt-7 max-w-3xl text-balance text-base leading-8 text-muted-foreground sm:text-lg md:text-xl">
               <EditableText value={s.hero_description ?? "A personal space for projects, experiments, technical notes, and the things I'm learning along the way."} onSave={(v) => saveSetting("hero_description", v)} as="span" multiline />
             </p>
-            <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-10 flex flex-wrap items-center justify-start gap-3">
               <Button asChild size="lg" className="rounded-xl bg-gradient-to-r from-violet to-electric text-white shadow-lg shadow-violet/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-violet/30">
                 <Link to="/projects">See what I've built <ArrowRight className="ml-1.5 h-4 w-4" /></Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="rounded-xl"><Link to="/about">A little about me</Link></Button>
             </div>
-            <div className="mx-auto mt-10 flex max-w-3xl flex-wrap items-center justify-center gap-x-7 gap-y-3 text-xs text-muted-foreground">
+            <div className="mt-10 flex max-w-3xl flex-wrap items-center justify-start gap-x-7 gap-y-3 text-xs text-muted-foreground">
               <span className="inline-flex items-center gap-1.5"><Code2 className="h-3.5 w-3.5 text-electric" />Software development</span><span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-electric" />Cybersecurity</span><span className="inline-flex items-center gap-1.5"><Network className="h-3.5 w-3.5 text-electric" />Networking</span><span className="inline-flex items-center gap-1.5"><GraduationCap className="h-3.5 w-3.5 text-electric" />Always learning</span>
             </div>
           </motion.div>
