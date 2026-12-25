@@ -574,3 +574,143 @@ svg {
     transition: none !important;
   }
 }
+
+
+/* --------------------------------------------------------------------------
+   Hybrid editorial system — shared across every CodeForge route.
+   Keeps existing route components and application behaviour intact.
+--------------------------------------------------------------------------- */
+:root {
+  --editorial-ink: #080b08;
+  --editorial-panel: #0d120e;
+  --editorial-panel-raised: #121913;
+  --editorial-line: rgba(190, 214, 184, 0.14);
+  --editorial-copy: #e9eee7;
+  --editorial-muted: #9aa69a;
+  --editorial-accent: #75ed70;
+  --editorial-radius: 12px;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background-color: var(--editorial-ink);
+  background-image:
+    radial-gradient(ellipse at 50% -24%, rgba(91, 160, 78, 0.10), transparent 54%),
+    linear-gradient(180deg, rgba(255,255,255,0.012), transparent 34%);
+  background-attachment: fixed;
+  color: var(--editorial-copy);
+  font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+h1, h2, h3, h4 {
+  font-family: "Space Grotesk", "DM Sans", ui-sans-serif, sans-serif;
+  text-wrap: balance;
+}
+.site-shell { isolation: isolate; }
+.site-main { min-width: 0; }
+.site-main > section {
+  position: relative;
+  isolation: isolate;
+}
+.site-main > section:not(:first-child) { scroll-margin-top: 6rem; }
+
+/* Shared surfaces become quiet editorial panels rather than glassmorphism. */
+.site-main .glass,
+.site-main .glass-strong,
+.site-main [class~="glass"],
+.site-main [class~="glass-strong"] {
+  background: linear-gradient(145deg, rgba(18, 25, 19, 0.94), rgba(10, 14, 11, 0.96));
+  border: 1px solid var(--editorial-line);
+  border-radius: var(--editorial-radius);
+  box-shadow: 0 18px 55px rgba(0, 0, 0, 0.16);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.site-main .glass:hover,
+.site-main .glass-strong:hover {
+  border-color: rgba(117, 237, 112, 0.34);
+}
+.site-main .gradient-border::before { display: none; }
+.site-main .gradient-text {
+  background: none;
+  color: var(--editorial-accent);
+  -webkit-text-fill-color: currentColor;
+}
+.site-main [class*="bg-gradient-to-r"] {
+  background-image: none !important;
+  background-color: var(--editorial-accent) !important;
+  color: #071007 !important;
+}
+.site-main [class*="bg-gradient-to-r"]:hover { background-color: #a2f59b !important; }
+.site-main input,
+.site-main textarea,
+.site-main select,
+.site-main [role="combobox"] {
+  border-color: var(--editorial-line);
+  border-radius: 9px;
+  background-color: rgba(5, 9, 6, 0.72);
+}
+.site-main input:focus-visible,
+.site-main textarea:focus-visible,
+.site-main select:focus-visible,
+.site-main button:focus-visible,
+.site-main a:focus-visible,
+.site-main [role="button"]:focus-visible {
+  outline: 2px solid var(--editorial-accent);
+  outline-offset: 3px;
+}
+.site-main a:not([class*="bg-"]) { text-underline-offset: 4px; }
+.site-main .prose-content {
+  color: var(--editorial-copy);
+  max-width: 72ch;
+}
+.site-main .prose-content h1,
+.site-main .prose-content h2,
+.site-main .prose-content h3 { color: var(--editorial-copy); }
+.site-main .prose-content blockquote {
+  border-left-width: 2px;
+  border-left-color: var(--editorial-accent);
+}
+.site-main .prose-content pre {
+  border: 1px solid var(--editorial-line);
+  border-radius: 10px;
+}
+.site-main img { border-radius: 10px; }
+.site-main .shimmer::after { opacity: 0.35; }
+
+/* Admin and dashboard screens use the same typography, borders and spacing
+   language while retaining their existing data tables, controls and tabs. */
+.site-main [role="tablist"] {
+  border-color: var(--editorial-line);
+}
+.site-main [role="tab"][data-state="active"] {
+  background: var(--editorial-accent);
+  color: #071007;
+}
+.site-main table { border-color: var(--editorial-line); }
+.site-main th {
+  color: var(--editorial-copy);
+  background: rgba(255,255,255,0.035);
+}
+.site-main hr { border-color: var(--editorial-line); }
+
+@media (min-width: 768px) {
+  .site-main > section { padding-top: clamp(3.5rem, 6vw, 6rem); }
+}
+@media (max-width: 767px) {
+  body { background-attachment: scroll; }
+  .site-main > section { padding-top: clamp(2.5rem, 9vw, 4rem); }
+  .site-main h1 { letter-spacing: -0.045em; }
+  .site-main .glass,
+  .site-main .glass-strong { border-radius: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .site-main *,
+  .site-main *::before,
+  .site-main *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
