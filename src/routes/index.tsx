@@ -150,7 +150,11 @@ function Home() {
                 <EditableText value={heroTitle} onSave={(value) => saveSetting("hero_title", value)}
                   as="span" className="editorial-display text-5xl leading-[0.98] tracking-[-0.055em] sm:text-6xl md:text-7xl xl:text-[5.5rem]" />
               ) : (
-                <>Forge Ideas<br /><span className="editorial-accent">into Reality.</span></>
+                heroTitle === "Forge Ideas into Reality." ? (
+                  <>Forge Ideas<br /><span className="editorial-accent">into Reality.</span></>
+                ) : (
+                  <span className="editorial-accent">{heroTitle}</span>
+                )
               )}
             </h1>
             <p className="mt-7 max-w-xl text-base leading-8 text-muted-foreground sm:text-lg">
@@ -421,7 +425,7 @@ function Home() {
 function ProjectArtwork({ index, title, compact = false }: { index: number; title: string; compact?: boolean }) {
   const VisualIcon = index === 0 ? ShieldCheck : index === 1 ? CalendarDays : Activity;
   return (
-    <div className={"editorial-project-art relative isolate flex overflow-hidden " + (compact ? "min-h-[180px] rounded-xl sm:min-h-[205px]" : "min-h-[280px] sm:min-h-[350px]")} aria-label={"Decorative visual for " + title}>
+    <div className={"editorial-project-art relative isolate flex overflow-hidden " + (compact ? "min-h-[180px] rounded-xl sm:min-h-[205px]" : "min-h-[280px] sm:min-h-[350px]")} aria-hidden="true">
       <div className="editorial-art-grid absolute inset-0 opacity-70" aria-hidden="true" />
       <div className="relative z-10 flex w-full flex-col justify-between p-6 sm:p-8">
         <div className="flex items-center justify-between">
