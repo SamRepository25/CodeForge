@@ -36,7 +36,8 @@ export const Route = createFileRoute("/contact")({
 });
 
 const MAX_FILES = 3;
-const MAX_FILE_BYTES = 8 * 1024 * 1024;
+const MAX_FILE_BYTES = 4 * 1024 * 1024;
+const MAX_TOTAL_BYTES = 4 * 1024 * 1024;
 const ACCEPT = ".jpg,.jpeg,.png,.webp,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt";
 
 function formatBytes(n: number) {
@@ -65,9 +66,14 @@ function ContactPage() {
     }
     for (const f of newFiles) {
       if (f.size > MAX_FILE_BYTES) {
-        setFileError(`"${f.name}" is larger than 8MB.`);
+        setFileError(`"${f.name}" is larger than 4MB.`);
         return;
       }
+    }
+    const totalSize = combined.reduce((sum, file) => sum + file.size, 0);
+    if (totalSize > MAX_TOTAL_BYTES) {
+      setFileError("Combined attachment size must be 4MB or less.");
+      return;
     }
     setFiles(combined);
   }
@@ -104,7 +110,13 @@ function ContactPage() {
 
     setBusy(true);
     try {
-      await submitContactForm({ data: fd });
+      const result = await submitContactForm({ data: fd });
+      if (result.attachmentWarning) {
+        toast.warning(
+          `Your message was sent, but these attachments could not be uploaded: ${result.failedAttachmentNames.join(", ")}. Please email the files directly.`,
+          { duration: 10000 },
+        );
+      }
       void navigate({ to: "/thank-you" });
     } catch (err) {
       const msg =
@@ -207,7 +219,7 @@ function ContactPage() {
                 className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-border/60 px-4 py-4 text-sm text-muted-foreground hover:border-electric/50 hover:text-foreground"
               >
                 <Paperclip className="h-4 w-4" />
-                Add files — images, PDF, DOC/PPT/XLS, TXT (up to {MAX_FILES}, 8MB each)
+                Add files — images, PDF, DOC/PPT/XLS, TXT (up to {MAX_FILES}, 4MB total)
               </button>
               <input
                 ref={fileInputRef}

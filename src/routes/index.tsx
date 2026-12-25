@@ -55,6 +55,7 @@ type FeaturedProject = {
   github_url: string | null;
   live_url: string | null;
   coming_soon: boolean | null;
+  featured: boolean;
   image_url?: string | null;
   long_description?: string | null;
 };
@@ -77,7 +78,7 @@ function Home() {
         return 99;
       };
       return (data ?? [])
-        .filter((project) => priority(project) < 99)
+        .filter((project) => project.featured)
         .sort((a, b) => priority(a) - priority(b)) as FeaturedProject[];
     },
   });

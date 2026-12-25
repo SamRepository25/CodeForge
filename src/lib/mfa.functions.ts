@@ -86,6 +86,15 @@ export const clearMfaLockout = createServerFn({ method: "POST" })
   .inputValidator(validateInput)
   .handler(async ({ data }) => {
     const { supabaseAdmin, user } = await getAdminUser(data.accessToken);
+    const tokenPayload = data.accessToken.split(".")[1];
+    let claims: { aal?: string };
+    try {
+      claims = JSON.parse(Buffer.from(tokenPayload, "base64url").toString("utf8"));
+    } catch {
+      throw new Error("MFA verification required.");
+    }
+    if (claims.aal !== "aal2") throw new Error("MFA verification required.");
+
     const { error } = await supabaseAdmin.rpc("mfa_lockout_clear", {
       p_user_id: user.id,
     });

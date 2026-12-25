@@ -260,7 +260,7 @@ export function AboutPage() {
     <SiteLayout>
       {/* Hero */}
       <section className="mx-auto max-w-5xl px-4 pt-20 pb-12">
-        <div className="grid items-center gap-10 md:grid-cols-[1fr_auto]">
+        <div className="mx-auto max-w-3xl">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full glass px-3 py-1.5 text-xs">
               <Sparkles className="h-3.5 w-3.5 text-violet" /> About me
@@ -329,22 +329,8 @@ export function AboutPage() {
               </p>
             )}
           </div>
-          <div className="float-slow relative h-56 w-56 overflow-hidden rounded-[2.5rem]">
-            <picture>
-              <source srcSet="/images/about-illustration.webp" type="image/webp" />
-              <img
-                src="/images/about-illustration.png"
-                alt="CodeForge Illustration"
-                width={224}
-                height={224}
-                loading="lazy"
-                decoding="async"
-                className="h-full w-full object-cover"
-              />
-            </picture>
-          </div>
-        </div>{" "}
-        {/* closes grid */}
+
+        </div>
       </section>
       <EntrySection
         table="experience"
