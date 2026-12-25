@@ -4,7 +4,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* CodeForge premium design system: deep night + electric purple + electric blue */
+/* CodeForge Cyber Green design system: deep graphite + emerald + controlled lime */
 
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
@@ -48,32 +48,32 @@
   --radius: 0.875rem;
 
   /* Default = dark, premium night */
-  --background: oklch(0.13 0.025 270);
-  --foreground: oklch(0.97 0.005 260);
-  --card: oklch(0.17 0.03 270);
-  --card-foreground: oklch(0.97 0.005 260);
-  --popover: oklch(0.17 0.03 270);
-  --popover-foreground: oklch(0.97 0.005 260);
+  --background: oklch(0.12 0.018 155);
+  --foreground: oklch(0.96 0.008 145);
+  --card: oklch(0.16 0.018 155);
+  --card-foreground: oklch(0.96 0.008 145);
+  --popover: oklch(0.17 0.018 155);
+  --popover-foreground: oklch(0.96 0.008 145);
 
-  --primary: oklch(0.65 0.24 295);          /* electric violet */
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.22 0.04 268);
-  --secondary-foreground: oklch(0.97 0.005 260);
-  --muted: oklch(0.22 0.04 268);
-  --muted-foreground: oklch(0.7 0.03 260);
-  --accent: oklch(0.7 0.18 230);            /* electric blue */
-  --accent-foreground: oklch(0.13 0.025 270);
+  --primary: oklch(0.68 0.17 151);          /* emerald */
+  --primary-foreground: oklch(0.12 0.018 155);
+  --secondary: oklch(0.21 0.025 155);
+  --secondary-foreground: oklch(0.96 0.008 145);
+  --muted: oklch(0.21 0.025 155);
+  --muted-foreground: oklch(0.69 0.025 150);
+  --accent: oklch(0.82 0.17 132);            /* restrained lime */
+  --accent-foreground: oklch(0.13 0.018 155);
 
   --destructive: oklch(0.65 0.24 25);
   --destructive-foreground: oklch(0.99 0 0);
 
-  --border: oklch(1 0 0 / 8%);
-  --input: oklch(1 0 0 / 10%);
-  --ring: oklch(0.65 0.24 295);
+  --border: oklch(0.78 0.08 150 / 12%);
+  --input: oklch(0.78 0.08 150 / 15%);
+  --ring: oklch(0.72 0.17 151);
 
-  --electric: oklch(0.78 0.18 230);
-  --violet: oklch(0.65 0.24 295);
-  --navy: oklch(0.18 0.05 270);
+  --electric: oklch(0.73 0.17 151);
+  --violet: oklch(0.68 0.17 151);
+  --navy: oklch(0.17 0.025 155);
 }
 
 .light {
@@ -105,9 +105,9 @@
     font-family: var(--font-sans);
     font-feature-settings: "ss01","cv11";
     background-image:
-      radial-gradient(900px circle at 10% -10%, color-mix(in oklch, var(--violet) 28%, transparent), transparent 60%),
-      radial-gradient(700px circle at 110% 10%, color-mix(in oklch, var(--electric) 22%, transparent), transparent 55%),
-      radial-gradient(800px circle at 50% 120%, color-mix(in oklch, var(--violet) 18%, transparent), transparent 70%);
+      radial-gradient(900px circle at 8% -12%, color-mix(in oklch, var(--violet) 19%, transparent), transparent 62%),
+      radial-gradient(700px circle at 108% 8%, color-mix(in oklch, var(--electric) 13%, transparent), transparent 58%),
+      radial-gradient(800px circle at 50% 120%, color-mix(in oklch, var(--violet) 12%, transparent), transparent 70%);
     background-attachment: fixed;
   }
   h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
@@ -125,7 +125,7 @@
   border: 1px solid color-mix(in oklch, var(--foreground) 10%, transparent);
 }
 @utility gradient-text {
-  background: linear-gradient(120deg, var(--violet), var(--electric));
+  background: linear-gradient(120deg, var(--electric), oklch(0.84 0.16 132));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -380,7 +380,7 @@ svg {
 }
 
 :where(a, button, input, textarea, select):focus-visible {
-  outline: 2px solid #8b5cf6;
+  outline: 2px solid oklch(0.76 0.17 145);
   outline-offset: 2px;
 }
 
