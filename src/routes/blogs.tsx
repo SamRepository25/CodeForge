@@ -56,7 +56,7 @@ function Blog() {
       <section className="mx-auto max-w-7xl px-4 pt-20">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <div className="text-xs uppercase tracking-[0.18em] text-electric">Writing</div>
+            <div className="editorial-kicker text-electric">Journal</div>
             <h1 className="editorial-display mt-2 text-5xl leading-tight text-foreground md:text-6xl">Journal</h1>
             <p className="mt-4 text-base leading-7 text-muted-foreground sm:text-lg">Practical notes on Linux, networking, cybersecurity and building useful software.</p>
           </div>
@@ -96,7 +96,7 @@ function Blog() {
             <div className="mt-10 grid gap-6 pb-20 md:grid-cols-2 lg:grid-cols-3">
               {rest.map((p) => (
                 <Link key={p.id} to="/blogs/$slug" params={{ slug: p.slug }} className="glass group flex flex-col rounded-2xl p-6 transition hover:-translate-y-1">
-                  <div className="text-[10px] uppercase tracking-wider text-electric">{p.category ?? "Article"}</div>
+                  <div className="text-xs uppercase tracking-wider text-electric">{p.category ?? "Article"}</div>
                   <h3 className="mt-2 font-display text-lg font-semibold group-hover:gradient-text">{p.title}</h3>
                   <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{p.excerpt}</p>
                   <div className="mt-auto flex items-center justify-between pt-4 text-xs text-muted-foreground">
