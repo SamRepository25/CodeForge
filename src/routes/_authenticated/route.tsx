@@ -15,7 +15,7 @@
  *   - A session revoked from Admin → Devices is therefore detected and the
  *     remote browser is signed out through the normal local logout flow.
  */
-import { createFileRoute, Outlet, redirect, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -27,7 +27,11 @@ import { PrivacyBlur } from "@/components/PrivacyBlur";
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
-  beforeLoad: async () => {
+  beforeLoad: async ({ location }) => {
+    // Admin has its own fail-closed access screen so unauthenticated and
+    // non-admin visitors see Access Denied instead of being redirected.
+    if (location.pathname.startsWith("/admin")) return;
+
     // 1. Require a valid session. getUser() performs a network check against
     // Supabase Auth, so revoked remote sessions are not treated as valid.
     const { data: userData, error } = await supabase.auth.getUser();
@@ -57,8 +61,11 @@ export const Route = createFileRoute("/_authenticated")({
 
 function AuthenticatedLayout() {
   const navigate = useNavigate();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const isAdminRoute = pathname.startsWith("/admin");
 
   useEffect(() => {
+    if (isAdminRoute) return;
     let cancelled = false;
 
     const monitorSession = async () => {
@@ -84,7 +91,7 @@ function AuthenticatedLayout() {
       cancelled = true;
       window.clearInterval(timer);
     };
-  }, [navigate]);
+  }, [navigate, isAdminRoute]);
 
   return (
     <PrivacyBlur>
