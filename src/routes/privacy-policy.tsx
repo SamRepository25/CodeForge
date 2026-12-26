@@ -27,7 +27,7 @@ export const Route = createFileRoute("/privacy-policy")({
   component: PrivacyPolicyPage,
 });
 
-const LAST_UPDATED = "September 22, 2026";
+const LAST_UPDATED = "December 26, 2026";
 
 function PrivacyPolicyPage() {
   return (
@@ -65,7 +65,7 @@ function PrivacyPolicyPage() {
                   Contact page
                 </a>{" "}
                 lets you send a name, email, subject, message, and optional file attachments
-                (images, PDF, DOC/DOCX, PPT/PPTX, XLS/XLSX, or TXT — up to 3 files, 8MB each). This
+                (images, PDF, DOC/DOCX, PPT/PPTX, XLS/XLSX, or TXT — up to 3 files, 4MB combined). This
                 is stored so the message can be read and responded to, and is only visible to the
                 site owner. Attachments are kept in a private file store that is never publicly
                 accessible. You can also email directly instead — see below.
@@ -93,9 +93,14 @@ function PrivacyPolicyPage() {
                 applies to the owner's admin account, not to public visitors.
               </li>
               <li>
-                <strong className="text-foreground">Local/session storage.</strong> The browser may
-                store a Supabase authentication session token locally on the device used to sign in
-                to the admin dashboard. This is not used for visitor tracking.
+                <strong className="text-foreground">Local storage.</strong> Blog pages store a
+                randomly generated, server-signed visitor token under the browser key
+                <code className="mx-1 rounded bg-muted px-1 py-0.5">codeforge_visitor_token</code>
+                so likes and bookmarks can be associated with the same browser across visits. The
+                token is sent to the CodeForge server when you use those features. It is a
+                pseudonymous identifier, not your name or email address, and is not used for
+                cross-site tracking. The browser may also store a Supabase authentication session
+                token locally on the device used to sign in to the admin dashboard.
               </li>
             </ul>
           </section>

@@ -185,15 +185,9 @@ The project follows security-conscious development practices including:
 * **PostgreSQL**
 * **Supabase Authentication**
 
-## AI
-
-* **Vercel AI SDK**
-* **OpenAI-compatible AI integrations**
-
-## Forms & Validation
+## Forms
 
 * **React Hook Form**
-* **Zod**
 
 ## Content
 
@@ -204,7 +198,6 @@ The project follows security-conscious development practices including:
 
 * **TanStack Query**
 * **Recharts**
-* **date-fns**
 
 ## UI & Utilities
 

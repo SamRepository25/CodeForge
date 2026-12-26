@@ -13,6 +13,11 @@ import { toast } from "sonner";
 import { TurnstileWidget } from "@/components/TurnstileWidget";
 import { submitGuestComment } from "@/lib/comment.functions";
 import { ProtectedImage } from "@/components/ProtectedImage";
+import {
+  getBlogEngagement,
+  getOrCreateBlogVisitorToken,
+  toggleBlogEngagement,
+} from "@/lib/blog-engagement.functions";
 
 function toSafeJsonLd(value: unknown): string {
   return JSON.stringify(value)
@@ -23,13 +28,22 @@ function toSafeJsonLd(value: unknown): string {
 
 export const Route = createFileRoute("/blogs_/$slug")({
   loader: async ({ params }) => {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("posts")
-      .select("title,excerpt,cover_image,created_at,updated_at,tags,reading_time")
+      .select("*")
       .eq("slug", params.slug)
       .eq("published", true)
       .maybeSingle();
-    return { meta: data };
+    if (error) throw error;
+    if (!data) return { meta: null };
+
+    const { data: author } = await supabase
+      .from("profiles")
+      .select("display_name, username")
+      .eq("id", data.author_id)
+      .maybeSingle();
+
+    return { meta: { ...data, profiles: author ?? null } };
   },
   head: ({ params, loaderData }) => {
     const url = `https://codeforgedev.vercel.app/blogs/${params.slug}`;
@@ -65,7 +79,10 @@ export const Route = createFileRoute("/blogs_/$slug")({
                 datePublished: m.created_at,
                 dateModified: m.updated_at ?? m.created_at,
                 keywords: (m.tags ?? []).join(", "),
-                author: { "@type": "Person", name: "CodeForge" },
+                author: {
+                  "@type": "Person",
+                  name: m.profiles?.display_name ?? m.profiles?.username ?? "B SIMAK AHMED",
+                },
                 publisher: { "@type": "Organization", name: "CodeForge" },
                 mainEntityOfPage: url,
               }),
@@ -81,28 +98,29 @@ export const Route = createFileRoute("/blogs_/$slug")({
 function PostPage() {
   const { slug } = Route.useParams();
   const router = useRouter();
-  const [visitorId, setVisitorId] = useState<string | null>(null);
+  const [visitorToken, setVisitorId] = useState<string | null>(null);
 
   useEffect(() => {
-    const storageKey = "codeforge_visitor_id";
-    const existingVisitorId = window.localStorage.getItem(storageKey);
-    if (existingVisitorId) {
-      setVisitorId(existingVisitorId);
-      return;
-    }
+    const storageKey = "codeforge_visitor_token";
+    const existingToken = window.localStorage.getItem(storageKey);
+    window.localStorage.removeItem("codeforge_visitor_id");
 
-    const randomBytes = new Uint8Array(16);
-    crypto.getRandomValues(randomBytes);
-    const newVisitorId = typeof crypto.randomUUID === "function"
-      ? crypto.randomUUID()
-      : Array.from(randomBytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-    window.localStorage.setItem(storageKey, newVisitorId);
-    setVisitorId(newVisitorId);
+    void getOrCreateBlogVisitorToken({ data: { token: existingToken ?? "" } })
+      .then(({ token }) => {
+        window.localStorage.setItem(storageKey, token);
+        setVisitorId(token);
+      })
+      .catch(() => {
+        toast.error("Unable to prepare blog reactions. Please refresh the page.");
+      });
   }, []);
 
 
+const loaderData = Route.useLoaderData();
 const post = useQuery({
   queryKey: ["post", slug],
+  staleTime: 60_000,
+  initialData: loaderData.meta ?? undefined,
   queryFn: async () => {
     const { data, error } = await supabase
       .from("posts")
@@ -134,45 +152,13 @@ const post = useQuery({
     return { ...data, profiles: author ?? null };
   },
 });
-  const likes = useQuery({
-    queryKey: ["likes", post.data?.id],
-    enabled: !!post.data?.id,
-    queryFn: async () => {
-      const { count, error } = await supabase
-        .from("guest_likes")
-        .select("id", { count: "exact", head: true })
-        .eq("post_id", post.data!.id);
-      if (error) throw error;
-      return count ?? 0;
-    },
-  });
-
-  const myLike = useQuery({
-    queryKey: ["my-like", post.data?.id, visitorId],
-    enabled: !!post.data?.id && !!visitorId,
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("guest_likes")
-        .select("id")
-        .eq("post_id", post.data!.id)
-        .eq("visitor_id", visitorId!)
-        .maybeSingle();
-      return !!data;
-    },
-  });
-
-  const myBookmark = useQuery({
-    queryKey: ["my-bookmark", post.data?.id, visitorId],
-    enabled: !!post.data?.id && !!visitorId,
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("guest_bookmarks")
-        .select("id")
-        .eq("post_id", post.data!.id)
-        .eq("visitor_id", visitorId!)
-        .maybeSingle();
-      return !!data;
-    },
+  const engagement = useQuery({
+    queryKey: ["blog-engagement", post.data?.id, visitorToken],
+    enabled: !!post.data?.id && !!visitorToken,
+    queryFn: () =>
+      getBlogEngagement({
+        data: { postId: post.data!.id, visitorToken: visitorToken! },
+      }),
   });
 
   const comments = useQuery({
@@ -251,50 +237,46 @@ const post = useQuery({
   const p = post.data;
 
   const toggleLike = async () => {
-    if (!visitorId) {
-      toast.error("Please try again in a moment.");
+    if (!visitorToken || !engagement.data) {
+      toast.error("Please wait while reactions are loading.");
       return;
     }
 
-    let error = null;
-    if (myLike.data) {
-      const result = await supabase.from("guest_likes").delete().eq("post_id", p.id).eq("visitor_id", visitorId);
-      error = result.error;
-    } else {
-      const result = await supabase.from("guest_likes").insert({ post_id: p.id, visitor_id: visitorId });
-      error = result.error;
+    try {
+      await toggleBlogEngagement({
+        data: {
+          postId: p.id,
+          visitorToken: visitorToken,
+          kind: "like",
+          active: !engagement.data.liked,
+        },
+      });
+      await engagement.refetch();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Unable to update your like.");
     }
-
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-
-    await Promise.all([likes.refetch(), myLike.refetch()]);
   };
 
   const toggleBookmark = async () => {
-    if (!visitorId) {
-      toast.error("Please try again in a moment.");
+    if (!visitorToken || !engagement.data) {
+      toast.error("Please wait while reactions are loading.");
       return;
     }
 
-    let error = null;
-    if (myBookmark.data) {
-      const result = await supabase.from("guest_bookmarks").delete().eq("post_id", p.id).eq("visitor_id", visitorId);
-      error = result.error;
-    } else {
-      const result = await supabase.from("guest_bookmarks").insert({ post_id: p.id, visitor_id: visitorId });
-      error = result.error;
+    try {
+      await toggleBlogEngagement({
+        data: {
+          postId: p.id,
+          visitorToken: visitorToken,
+          kind: "bookmark",
+          active: !engagement.data.bookmarked,
+        },
+      });
+      toast.success(engagement.data.bookmarked ? "Bookmark removed" : "Bookmarked");
+      await engagement.refetch();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Unable to update your bookmark.");
     }
-
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-
-    toast.success(myBookmark.data ? "Bookmark removed" : "Bookmarked");
-    await myBookmark.refetch();
   };
 
   return (
@@ -314,11 +296,11 @@ const post = useQuery({
             <div className="font-medium">{p.profiles?.display_name ?? p.profiles?.username ?? "Author"}</div>
             <div className="text-xs text-muted-foreground">{new Date(p.created_at).toLocaleDateString()} · <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" />{p.reading_time} min read</span></div>
           </div>
-          <button onClick={toggleLike} className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition ${myLike.data ? "border-violet text-violet" : "border-border/60 text-muted-foreground hover:text-foreground"}`}>
-            <Heart className={`h-3.5 w-3.5 ${myLike.data ? "fill-violet" : ""}`} />{likes.data ?? 0}
+          <button onClick={toggleLike} className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition ${engagement.data?.liked ? "border-violet text-violet" : "border-border/60 text-muted-foreground hover:text-foreground"}`}>
+            <Heart className={`h-3.5 w-3.5 ${engagement.data?.liked ? "fill-violet" : ""}`} />{engagement.data?.likesCount ?? 0}
           </button>
-          <button onClick={toggleBookmark} aria-label="Bookmark article" className={`grid h-8 w-8 place-items-center rounded-full border transition ${myBookmark.data ? "border-electric text-electric" : "border-border/60 text-muted-foreground hover:text-foreground"}`}>
-            <Bookmark className={`h-3.5 w-3.5 ${myBookmark.data ? "fill-electric" : ""}`} />
+          <button onClick={toggleBookmark} aria-label="Bookmark article" className={`grid h-8 w-8 place-items-center rounded-full border transition ${engagement.data?.bookmarked ? "border-electric text-electric" : "border-border/60 text-muted-foreground hover:text-foreground"}`}>
+            <Bookmark className={`h-3.5 w-3.5 ${engagement.data?.bookmarked ? "fill-electric" : ""}`} />
           </button>
         </div>
 

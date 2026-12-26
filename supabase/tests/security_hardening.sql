@@ -6,7 +6,7 @@
 
 begin;
 
-select plan(15);
+select plan(36);
 
 select ok(
   (select relrowsecurity from pg_class where oid = 'public.contact_messages'::regclass),
@@ -134,6 +134,54 @@ select ok(
     in pg_get_functiondef('public.current_user_admin_write_allowed()'::regprocedure)
   ) > 0,
   'admin write gate requires an AAL2 session'
+);
+
+
+select ok(
+  (select relrowsecurity from pg_class where oid = 'public.guest_likes'::regclass),
+  'guest_likes has RLS enabled'
+);
+
+select ok(
+  (select relrowsecurity from pg_class where oid = 'public.guest_bookmarks'::regclass),
+  'guest_bookmarks has RLS enabled'
+);
+
+select ok(not has_table_privilege('anon', 'public.guest_likes', 'SELECT'), 'anon cannot read guest_likes');
+select ok(not has_table_privilege('anon', 'public.guest_likes', 'INSERT'), 'anon cannot insert guest_likes');
+select ok(not has_table_privilege('anon', 'public.guest_likes', 'UPDATE'), 'anon cannot update guest_likes');
+select ok(not has_table_privilege('anon', 'public.guest_likes', 'DELETE'), 'anon cannot delete guest_likes');
+select ok(not has_table_privilege('authenticated', 'public.guest_likes', 'SELECT'), 'authenticated cannot read guest_likes directly');
+select ok(not has_table_privilege('authenticated', 'public.guest_likes', 'INSERT'), 'authenticated cannot insert guest_likes directly');
+select ok(not has_table_privilege('authenticated', 'public.guest_likes', 'UPDATE'), 'authenticated cannot update guest_likes directly');
+select ok(not has_table_privilege('authenticated', 'public.guest_likes', 'DELETE'), 'authenticated cannot delete guest_likes directly');
+
+select ok(not has_table_privilege('anon', 'public.guest_bookmarks', 'SELECT'), 'anon cannot read guest_bookmarks');
+select ok(not has_table_privilege('anon', 'public.guest_bookmarks', 'INSERT'), 'anon cannot insert guest_bookmarks');
+select ok(not has_table_privilege('anon', 'public.guest_bookmarks', 'UPDATE'), 'anon cannot update guest_bookmarks');
+select ok(not has_table_privilege('anon', 'public.guest_bookmarks', 'DELETE'), 'anon cannot delete guest_bookmarks');
+select ok(not has_table_privilege('authenticated', 'public.guest_bookmarks', 'SELECT'), 'authenticated cannot read guest_bookmarks directly');
+select ok(not has_table_privilege('authenticated', 'public.guest_bookmarks', 'INSERT'), 'authenticated cannot insert guest_bookmarks directly');
+select ok(not has_table_privilege('authenticated', 'public.guest_bookmarks', 'UPDATE'), 'authenticated cannot update guest_bookmarks directly');
+select ok(not has_table_privilege('authenticated', 'public.guest_bookmarks', 'DELETE'), 'authenticated cannot delete guest_bookmarks directly');
+
+select ok(
+  not exists (
+    select 1 from pg_policies
+    where schemaname = 'public'
+      and tablename = 'guest_likes'
+      and policyname in ('guest_likes_read', 'guest_likes_insert')
+  ),
+  'legacy public guest_likes policies are absent'
+);
+select ok(
+  not exists (
+    select 1 from pg_policies
+    where schemaname = 'public'
+      and tablename = 'guest_bookmarks'
+      and policyname in ('guest_bookmarks_read', 'guest_bookmarks_insert')
+  ),
+  'legacy public guest_bookmarks policies are absent'
 );
 
 select * from finish();
