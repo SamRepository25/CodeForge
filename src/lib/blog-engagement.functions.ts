@@ -58,8 +58,13 @@ export const getOrCreateBlogVisitorToken = createServerFn({ method: "POST" })
 
     // Rate-limit token issuance by a one-way IP hash. Existing valid tokens
     // are reusable without consuming another issuance slot.
-    const ip = getClientIp();
-    if (!ip || ip === "unknown") {
+    const requestIp = getClientIp();
+    const ip = requestIp && requestIp !== "unknown"
+      ? requestIp
+      : process.env.NODE_ENV === "production"
+        ? ""
+        : "local-development";
+    if (!ip) {
       throw new Error("Unable to verify this request. Please try again.");
     }
     const ipHashSalt = process.env.CONTACT_IP_HASH_SALT || signingKey();
