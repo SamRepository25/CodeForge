@@ -98,7 +98,7 @@ export const Route = createFileRoute("/blogs_/$slug")({
 function PostPage() {
   const { slug } = Route.useParams();
   const router = useRouter();
-  const [visitorId, setVisitorId] = useState<string | null>(null);
+  const [visitorToken, setVisitorId] = useState<string | null>(null);
 
   useEffect(() => {
     const storageKey = "codeforge_visitor_token";
@@ -153,11 +153,11 @@ const post = useQuery({
   },
 });
   const engagement = useQuery({
-    queryKey: ["blog-engagement", post.data?.id, visitorId],
-    enabled: !!post.data?.id && !!visitorId,
+    queryKey: ["blog-engagement", post.data?.id, visitorToken],
+    enabled: !!post.data?.id && !!visitorToken,
     queryFn: () =>
       getBlogEngagement({
-        data: { postId: post.data!.id, visitorToken: visitorId! },
+        data: { postId: post.data!.id, visitorToken: visitorToken! },
       }),
   });
 
@@ -237,7 +237,7 @@ const post = useQuery({
   const p = post.data;
 
   const toggleLike = async () => {
-    if (!visitorId || !engagement.data) {
+    if (!visitorToken || !engagement.data) {
       toast.error("Please wait while reactions are loading.");
       return;
     }
@@ -246,7 +246,7 @@ const post = useQuery({
       await toggleBlogEngagement({
         data: {
           postId: p.id,
-          visitorToken: visitorId,
+          visitorToken: visitorToken,
           kind: "like",
           active: !engagement.data.liked,
         },
@@ -258,7 +258,7 @@ const post = useQuery({
   };
 
   const toggleBookmark = async () => {
-    if (!visitorId || !engagement.data) {
+    if (!visitorToken || !engagement.data) {
       toast.error("Please wait while reactions are loading.");
       return;
     }
@@ -267,7 +267,7 @@ const post = useQuery({
       await toggleBlogEngagement({
         data: {
           postId: p.id,
-          visitorToken: visitorId,
+          visitorToken: visitorToken,
           kind: "bookmark",
           active: !engagement.data.bookmarked,
         },
