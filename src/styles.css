@@ -104,11 +104,7 @@
   body {
     font-family: var(--font-sans);
     font-feature-settings: "ss01","cv11";
-    background-image:
-      radial-gradient(900px circle at 8% -12%, color-mix(in srgb, var(--violet) 16%, transparent), transparent 62%),
-      radial-gradient(700px circle at 108% 8%, color-mix(in srgb, var(--electric) 12%, transparent), transparent 58%),
-      radial-gradient(800px circle at 50% 120%, color-mix(in srgb, var(--violet) 10%, transparent), transparent 70%);
-    background-attachment: fixed;
+    /* Page-wide editorial background is defined once in the shared site shell below. */
   }
   h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
 }
