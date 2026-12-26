@@ -303,7 +303,6 @@ export function renderMaintenancePage() {
         <div class="working-icon" aria-hidden="true">↻</div>
         <div><div class="working-title">A little maintenance, a better experience</div><div class="working-note">Your work and data remain safe.</div></div>
       </div>
-      <a class="home-link" href="/">Return to CodeForge <span aria-hidden="true">↗</span></a>
       <footer>CodeForge · Cloud · Systems · Security</footer>
     </main>
   </body>
