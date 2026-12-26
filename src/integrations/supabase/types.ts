@@ -618,6 +618,7 @@ export type Database = {
       }
       get_post_like_count: { Args: { _post_id: string }; Returns: number }
       increment_post_views: { Args: { p_post_id: string }; Returns: number }
+      issue_blog_visitor_token: { Args: { p_ip_hash: string }; Returns: boolean }
       submit_contact_message: {
         Args: {
           p_email: string
