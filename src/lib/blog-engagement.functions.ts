@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
-import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { getClientIp } from "@/lib/turnstile.server";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const TOKEN_VERSION = "v1";
@@ -54,6 +55,27 @@ export const getOrCreateBlogVisitorToken = createServerFn({ method: "POST" })
   .inputValidator(validateVisitorToken)
   .handler(async ({ data }) => {
     if (verifyVisitorToken(data.token)) return { token: data.token };
+
+    // Rate-limit token issuance by a one-way IP hash. Existing valid tokens
+    // are reusable without consuming another issuance slot.
+    const ip = getClientIp();
+    if (!ip || ip === "unknown") {
+      throw new Error("Unable to verify this request. Please try again.");
+    }
+    const ipHashSalt = process.env.CONTACT_IP_HASH_SALT || signingKey();
+    const ipHash = createHash("sha256").update(`${ipHashSalt}:${ip}`).digest("hex");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: allowed, error } = await supabaseAdmin.rpc("issue_blog_visitor_token", {
+      p_ip_hash: ipHash,
+    });
+    if (error) {
+      console.error("[blog-engagement] token rate-limit check failed", error);
+      throw new Error("Blog reactions are temporarily unavailable. Please try again.");
+    }
+    if (!allowed) {
+      throw new Error("Too many reaction requests from this network. Please try again in a few minutes.");
+    }
+
     return { token: issueVisitorToken() };
   });
 
