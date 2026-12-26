@@ -6,7 +6,7 @@
 
 begin;
 
-select plan(36);
+select plan(40);
 
 select ok(
   (select relrowsecurity from pg_class where oid = 'public.contact_messages'::regclass),
@@ -182,6 +182,23 @@ select ok(
       and policyname in ('guest_bookmarks_read', 'guest_bookmarks_insert')
   ),
   'legacy public guest_bookmarks policies are absent'
+);
+
+select ok(
+  (select relrowsecurity from pg_class where oid = 'public.blog_visitor_token_issues'::regclass),
+  'blog visitor token issuance records have RLS enabled'
+);
+select ok(
+  not has_table_privilege('anon', 'public.blog_visitor_token_issues', 'SELECT'),
+  'anon cannot read blog visitor token issuance records'
+);
+select ok(
+  not has_function_privilege('anon', 'public.issue_blog_visitor_token(text)', 'EXECUTE'),
+  'anon cannot execute the blog visitor token rate-limit RPC'
+);
+select ok(
+  has_function_privilege('service_role', 'public.issue_blog_visitor_token(text)', 'EXECUTE'),
+  'service_role can execute the blog visitor token rate-limit RPC'
 );
 
 select * from finish();

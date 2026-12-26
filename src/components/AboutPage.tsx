@@ -279,7 +279,7 @@ export function AboutPage() {
               <EditableText
                 value={
                   s.about_headline ??
-                  "B.E. CSE Student | Tech Enthusiast | Exploring Software, AI, Cybersecurity & Digital Systems"
+                  "CSE Student | Cloud, IT Infrastructure, Networking & Cybersecurity"
                 }
                 onSave={(v) => saveSetting("about_headline", v)}
                 as="span"

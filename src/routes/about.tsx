@@ -8,9 +8,9 @@ export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
       { title: "About — CodeForge" },
-      { name: "description", content: "Software developer & AI enthusiast building modern tools and sharing what I learn along the way." },
+      { name: "description", content: "Computer science student exploring cloud infrastructure, networking and cybersecurity through practical projects and technical writing." },
       { property: "og:title", content: "About — CodeForge" },
-      { property: "og:description", content: "About the developer behind CodeForge." },
+      { property: "og:description", content: "About the computer science student behind CodeForge, with interests in cloud infrastructure, networking and cybersecurity." },
       { property: "og:url", content: URL_ABOUT },
       { property: "og:image", content: OG_IMAGE },
       { name: "twitter:image", content: OG_IMAGE },

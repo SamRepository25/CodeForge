@@ -104,16 +104,12 @@
   body {
     font-family: var(--font-sans);
     font-feature-settings: "ss01","cv11";
-    background-image:
-      radial-gradient(900px circle at 8% -12%, color-mix(in srgb, var(--violet) 16%, transparent), transparent 62%),
-      radial-gradient(700px circle at 108% 8%, color-mix(in srgb, var(--electric) 12%, transparent), transparent 58%),
-      radial-gradient(800px circle at 50% 120%, color-mix(in srgb, var(--violet) 10%, transparent), transparent 70%);
-    background-attachment: fixed;
+    /* Page-wide editorial background is defined once in the shared site shell below. */
   }
   h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
 }
 
-/* Utilities */
+/* Shared theme utilities; legacy utility names remain for component compatibility. */
 @utility glass {
   background: color-mix(in srgb, var(--card) 55%, transparent);
   backdrop-filter: blur(20px) saturate(140%);
@@ -215,31 +211,8 @@
 
 @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 @utility float-slow { animation: float 6s ease-in-out infinite; }
-/* ===========================
-   Copy Protection
-   Prevent normal content selection/copying while preserving
-   text entry and selection inside interactive controls.
-=========================== */
-body {
-  user-select: none;
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-}
-
-input,
-textarea,
-select,
-button,
-[contenteditable="true"],
-[contenteditable=""],
-[role="textbox"] {
-  user-select: text;
-  -webkit-user-select: text;
-  -moz-user-select: text;
-  -ms-user-select: text;
-}
-
+/* Allow normal text selection and copying throughout the site. Form controls
+   retain their native selection behaviour; decorative images remain non-draggable. */
 img,
 svg {
   -webkit-user-drag: none;
@@ -613,7 +586,7 @@ h1, h2, h3, h4 {
 }
 .site-main > section:not(:first-child) { scroll-margin-top: 6rem; }
 
-/* Shared surfaces become quiet editorial panels rather than glassmorphism. */
+/* Shared public-page surfaces use the editorial panel treatment. */
 .site-main .glass,
 .site-main .glass-strong,
 .site-main [class~="glass"],
@@ -635,12 +608,9 @@ h1, h2, h3, h4 {
   color: var(--editorial-accent);
   -webkit-text-fill-color: currentColor;
 }
-.site-main [class*="bg-gradient-to-r"] {
-  background-image: none !important;
-  background-color: var(--editorial-accent) !important;
-  color: #071007 !important;
-}
-.site-main [class*="bg-gradient-to-r"]:hover { background-color: #a2f59b !important; }
+/* Gradient buttons keep their component-level Tailwind styling. Avoid
+   broad attribute selectors here so badges, links and admin controls retain
+   their explicitly authored backgrounds and foreground colours. */
 .site-main input,
 .site-main textarea,
 .site-main select,
