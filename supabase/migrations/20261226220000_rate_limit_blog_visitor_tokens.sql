@@ -55,4 +55,12 @@ $$;
 REVOKE ALL ON FUNCTION public.issue_blog_visitor_token(text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.issue_blog_visitor_token(text) TO service_role;
 
+-- Refresh only the untouched legacy default About headline. Preserve any
+-- headline the site owner has already customized in Site Settings.
+UPDATE public.site_settings
+SET value = 'CSE Student | Cloud, IT Infrastructure, Networking & Cybersecurity',
+    updated_at = now()
+WHERE key = 'about_headline'
+  AND value = 'B.E. CSE Student | Tech Enthusiast | Exploring Software, AI, Cybersecurity & Digital Systems';
+
 COMMIT;
