@@ -7,8 +7,8 @@ import { getClientIp, verifyTurnstile } from "@/lib/turnstile.server";
 // ---------------------------------------------------------------------------
 
 const MAX_FILES = 3;
-const MAX_FILE_BYTES = 8 * 1024 * 1024; // 8MB per file
-const MAX_TOTAL_BYTES = 20 * 1024 * 1024; // 20MB per submission
+const MAX_FILE_BYTES = 4 * 1024 * 1024; // 4MB per file
+const MAX_TOTAL_BYTES = 4 * 1024 * 1024; // 4MB per submission
 const MIN_SUBMIT_MS = 2000; // reject if the form was "filled" faster than this
 
 const ALLOWED_TYPES: Record<string, { exts: string[]; magic: (buf: Uint8Array) => boolean }> = {
@@ -117,7 +117,7 @@ export const submitContactForm = createServerFn({ method: "POST" })
 
     const validatedFiles: { file: File; buffer: Buffer; mime: string }[] = [];
     for (const file of files) {
-      if (file.size > MAX_FILE_BYTES) throw new Error(`"${file.name}" is larger than 8MB.`);
+      if (file.size > MAX_FILE_BYTES) throw new Error(`"${file.name}" is larger than 4MB.`);
       const spec = ALLOWED_TYPES[file.type];
       const ext = fileExt(file.name);
       if (!spec || !spec.exts.includes(ext)) {
@@ -148,6 +148,8 @@ export const submitContactForm = createServerFn({ method: "POST" })
     }
 
     // -- upload attachments ----------------------------------------------------------
+    const failedAttachments: string[] = [];
+    let uploadedAttachmentCount = 0;
     for (const { file, buffer, mime } of validatedFiles) {
       const ext = fileExt(file.name);
       const storagePath = `${inserted.id}/${randomUUID()}${ext ? `.${ext}` : ""}`;
@@ -156,7 +158,8 @@ export const submitContactForm = createServerFn({ method: "POST" })
         .upload(storagePath, buffer, { contentType: mime, upsert: false });
       if (uploadError) {
         console.error("[contact] attachment upload failed", uploadError);
-        continue; // don't fail the whole submission over one bad attachment
+        failedAttachments.push(file.name);
+        continue;
       }
       const { error: attachmentInsertError } = await supabaseAdmin
         .from("contact_attachments")
@@ -170,8 +173,10 @@ export const submitContactForm = createServerFn({ method: "POST" })
       if (attachmentInsertError) {
         console.error("[contact] attachment metadata insert failed", attachmentInsertError);
         await supabaseAdmin.storage.from("contact-attachments").remove([storagePath]);
-        throw new Error("Couldn't save your attachment. Please try again.");
+        failedAttachments.push(file.name);
+        continue;
       }
+      uploadedAttachmentCount += 1;
     }
 
     // -- notify (best-effort) --------------------------------------------------------
@@ -182,11 +187,15 @@ export const submitContactForm = createServerFn({ method: "POST" })
         email,
         subject,
         message,
-        attachmentCount: validatedFiles.length,
+        attachmentCount: uploadedAttachmentCount,
       });
     } catch (e) {
       console.error("[contact] notification email failed", e);
     }
 
-    return { success: true };
+    return {
+      success: true,
+      attachmentWarning: failedAttachments.length > 0,
+      failedAttachmentNames: failedAttachments,
+    };
   });
