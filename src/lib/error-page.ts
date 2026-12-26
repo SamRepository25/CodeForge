@@ -51,53 +51,260 @@ export function renderMaintenancePage() {
     <meta charset="utf-8" />
     <title>503 — Maintenance in progress | CodeForge</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#070b16" />
+    <meta name="theme-color" content="#080b08" />
     <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" href="/codeforge-logo.webp?v=1" type="image/webp" />
     <link rel="apple-touch-icon" href="/codeforge-logo.webp?v=1" />
     <style>
-      :root { color-scheme: dark; font: 15px/1.6 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #070b16; color: #f8fafc; }
+      :root {
+        color-scheme: dark;
+        font: 15px/1.65 "DM Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #080b08;
+        color: #e9eee7;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+      }
       * { box-sizing: border-box; }
-      body { display: grid; min-height: 100vh; min-height: 100svh; place-items: center; margin: 0; padding: 32px 20px; overflow-x: hidden; background: radial-gradient(ellipse at 50% 34%, rgba(37,99,235,.18), transparent 42%), radial-gradient(ellipse at 12% 88%, rgba(99,102,241,.10), transparent 34%), #070b16; }
-      body::before { position: fixed; inset: 0; pointer-events: none; background-image: linear-gradient(rgba(148,163,184,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,.035) 1px, transparent 1px); background-size: 48px 48px; content: ""; mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent); }
-      .orbit { position: fixed; top: 50%; left: 50%; width: min(76vw,680px); aspect-ratio: 1; border: 1px solid rgba(96,165,250,.09); border-radius: 50%; transform: translate(-50%,-50%); pointer-events: none; }
-      .orbit::after { position: absolute; inset: 13%; border: 1px solid rgba(165,180,252,.09); border-radius: inherit; content: ""; }
-      main { position: relative; width: 100%; max-width: 672px; padding: 52px 48px 34px; overflow: hidden; border: 1px solid rgba(255,255,255,.09); border-radius: 32px; background: rgba(2,6,23,.72); box-shadow: 0 30px 120px rgba(0,0,0,.48); text-align: center; backdrop-filter: blur(18px); }
-      main::before { position: absolute; top: 0; left: 25%; width: 50%; height: 1px; background: linear-gradient(90deg,transparent,rgba(96,165,250,.8),transparent); content: ""; }
-      .brand-mark { position: relative; display: grid; width: 96px; height: 96px; margin: 0 auto 30px; place-items: center; }
-      .brand-mark::before,.brand-mark::after { position: absolute; border: 1px solid rgba(147,197,253,.25); border-radius: 50%; content: ""; }
-      .brand-mark::before { inset: 0; border-top-color: rgba(147,197,253,.95); animation: orbit-spin 12s linear infinite; }
-      .brand-mark::after { inset: 8px; border-color: rgba(165,180,252,.16); }
-      .brand-mark img { position: relative; z-index: 1; width: 68px; height: 68px; border-radius: 17px; object-fit: contain; box-shadow: 0 0 38px rgba(59,130,246,.2); }
-      .status { display: inline-flex; align-items: center; gap: 9px; margin-bottom: 20px; padding: 6px 14px; border: 1px solid rgba(147,197,253,.2); border-radius: 999px; background: rgba(96,165,250,.07); color: #bfdbfe; font-size: 10px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
-      .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #93c5fd; box-shadow: 0 0 14px rgba(96,165,250,.9); animation: pulse 2.4s ease-in-out infinite; }
-      .eyebrow { margin: 0 0 12px; color: #94a3b8; font-size: 11px; font-weight: 700; letter-spacing: .34em; text-transform: uppercase; }
-      h1 { max-width: 560px; margin: 0 auto; color: #f8fafc; font-size: clamp(32px,6vw,52px); font-weight: 750; letter-spacing: -.045em; line-height: 1.12; }
-      .message { max-width: 490px; margin: 20px auto 0; color: rgba(203,213,225,.78); font-size: 15px; line-height: 1.85; }
-      .working { display: inline-flex; align-items: center; gap: 13px; margin-top: 32px; padding: 11px 17px; border: 1px solid rgba(255,255,255,.07); border-radius: 14px; background: rgba(255,255,255,.035); text-align: left; }
-      .working-icon { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 10px; background: rgba(96,165,250,.1); color: #bfdbfe; font-size: 18px; }
-      .working-title { color: #e2e8f0; font-size: 12px; font-weight: 600; }
-      .working-note { margin-top: 2px; color: #94a3b8; font-size: 11px; }
-      footer { margin-top: 36px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.07); color: #64748b; font-size: 10px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; }
+      body {
+        display: grid;
+        min-height: 100vh;
+        min-height: 100svh;
+        place-items: center;
+        margin: 0;
+        padding: clamp(20px, 5vw, 48px);
+        overflow-x: hidden;
+        background:
+          radial-gradient(ellipse at 16% 18%, rgba(117,237,112,.10), transparent 34%),
+          radial-gradient(ellipse at 88% 82%, rgba(96,255,95,.055), transparent 32%),
+          #080b08;
+      }
+      body::before {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+          linear-gradient(rgba(183,252,120,.045) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(183,252,120,.045) 1px, transparent 1px);
+        background-size: 44px 44px;
+        content: "";
+        mask-image: radial-gradient(ellipse at center, #000 12%, transparent 78%);
+      }
+      .network {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        opacity: .55;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='720' height='560' viewBox='0 0 720 560' fill='none'%3E%3Cg stroke='%2375ed70' stroke-opacity='.19' stroke-width='1'%3E%3Cpath d='M42 82 148 132 238 72 344 148 455 96 570 158 674 92M42 82 68 242 178 286 238 72M148 132 178 286 300 350 344 148M344 148 405 280 570 158 624 330 674 92M455 96 505 28 674 92M68 242 42 420 166 490 300 350 405 280 520 430 624 330M178 286 166 490M300 350 330 520 520 430M624 330 674 478 520 430'/%3E%3C/g%3E%3Cg fill='%2375ed70' fill-opacity='.58'%3E%3Ccircle cx='42' cy='82' r='2.4'/%3E%3Ccircle cx='148' cy='132' r='2'/%3E%3Ccircle cx='238' cy='72' r='2.5'/%3E%3Ccircle cx='344' cy='148' r='2.6'/%3E%3Ccircle cx='455' cy='96' r='2'/%3E%3Ccircle cx='570' cy='158' r='2.4'/%3E%3Ccircle cx='674' cy='92' r='2'/%3E%3Ccircle cx='68' cy='242' r='2'/%3E%3Ccircle cx='178' cy='286' r='2.5'/%3E%3Ccircle cx='300' cy='350' r='2'/%3E%3Ccircle cx='405' cy='280' r='2.4'/%3E%3Ccircle cx='624' cy='330' r='2.4'/%3E%3Ccircle cx='42' cy='420' r='2'/%3E%3Ccircle cx='166' cy='490' r='2.2'/%3E%3Ccircle cx='330' cy='520' r='2'/%3E%3Ccircle cx='520' cy='430' r='2.5'/%3E%3Ccircle cx='674' cy='478' r='2'/%3E%3Ccircle cx='505' cy='28' r='2'/%3E%3C/g%3E%3C/svg%3E");
+        background-position: center;
+        background-size: 720px 560px;
+        mask-image: linear-gradient(to bottom, #000, transparent 92%);
+      }
+      .orbit {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        width: min(78vw, 720px);
+        aspect-ratio: 1;
+        border: 1px solid rgba(117,237,112,.10);
+        border-radius: 50%;
+        transform: translate(-50%,-50%);
+        pointer-events: none;
+      }
+      .orbit::after {
+        position: absolute;
+        inset: 13%;
+        border: 1px solid rgba(183,252,120,.08);
+        border-radius: inherit;
+        content: "";
+      }
+      main {
+        position: relative;
+        width: 100%;
+        max-width: 700px;
+        padding: clamp(34px, 6vw, 58px) clamp(22px, 6vw, 54px) 30px;
+        overflow: hidden;
+        border: 1px solid rgba(190,214,184,.16);
+        border-radius: 18px;
+        background: linear-gradient(145deg, rgba(18,25,19,.88), rgba(8,12,9,.94));
+        box-shadow: 0 28px 100px rgba(0,0,0,.48);
+        text-align: center;
+        -webkit-backdrop-filter: blur(22px) saturate(135%);
+        backdrop-filter: blur(22px) saturate(135%);
+      }
+      main::before {
+        position: absolute;
+        top: 0;
+        left: 22%;
+        width: 56%;
+        height: 1px;
+        background: linear-gradient(90deg,transparent,rgba(117,237,112,.85),transparent);
+        content: "";
+      }
+      .brand-mark {
+        position: relative;
+        display: grid;
+        width: 104px;
+        height: 104px;
+        margin: 0 auto 28px;
+        place-items: center;
+      }
+      .brand-mark::before, .brand-mark::after {
+        position: absolute;
+        border: 1px solid rgba(117,237,112,.24);
+        border-radius: 50%;
+        content: "";
+      }
+      .brand-mark::before {
+        inset: 0;
+        border-top-color: #75ed70;
+        animation: orbit-spin 16s linear infinite;
+      }
+      .brand-mark::after { inset: 9px; border-color: rgba(183,252,120,.13); }
+      .brand-mark img {
+        position: relative;
+        z-index: 1;
+        width: 70px;
+        height: 70px;
+        border-radius: 16px;
+        object-fit: contain;
+        box-shadow: 0 0 42px rgba(96,255,95,.13);
+      }
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 22px;
+        padding: 7px 14px;
+        border: 1px solid rgba(117,237,112,.22);
+        border-radius: 999px;
+        background: rgba(96,255,95,.055);
+        color: #b7fc78;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .19em;
+        text-transform: uppercase;
+      }
+      .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #75ed70;
+        box-shadow: 0 0 13px rgba(117,237,112,.8);
+        animation: pulse 2.6s ease-in-out infinite;
+      }
+      .eyebrow {
+        margin: 0 0 12px;
+        color: #9aa69a;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: .24em;
+        text-transform: uppercase;
+      }
+      h1 {
+        max-width: 580px;
+        margin: 0 auto;
+        color: #e9eee7;
+        font-family: "Space Grotesk", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+        font-size: clamp(34px, 6vw, 54px);
+        font-weight: 650;
+        letter-spacing: -.055em;
+        line-height: 1.08;
+        text-wrap: balance;
+      }
+      h1 span { color: #75ed70; }
+      .message {
+        max-width: 500px;
+        margin: 21px auto 0;
+        color: rgba(201,213,198,.78);
+        font-size: 15px;
+        line-height: 1.85;
+      }
+      .working {
+        display: flex;
+        width: fit-content;
+        align-items: center;
+        gap: 13px;
+        margin: 32px auto 0;
+        padding: 12px 17px;
+        border: 1px solid rgba(190,214,184,.13);
+        border-radius: 12px;
+        background: rgba(255,255,255,.035);
+        text-align: left;
+      }
+      .working-icon {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        flex: 0 0 auto;
+        place-items: center;
+        border: 1px solid rgba(117,237,112,.16);
+        border-radius: 10px;
+        background: rgba(96,255,95,.075);
+        color: #b7fc78;
+      }
+      .working-title { color: #e9eee7; font-size: 12px; font-weight: 650; }
+      .working-note { margin-top: 2px; color: #9aa69a; font-size: 11px; }
+      .home-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        margin-top: 30px;
+        padding: 11px 17px;
+        border: 1px solid rgba(117,237,112,.30);
+        border-radius: 10px;
+        background: rgba(96,255,95,.09);
+        color: #d5f4cc;
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+        transition: border-color .2s ease, background .2s ease, transform .2s ease;
+      }
+      .home-link:hover {
+        border-color: rgba(117,237,112,.58);
+        background: rgba(96,255,95,.14);
+        transform: translateY(-1px);
+      }
+      footer {
+        margin-top: 38px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(190,214,184,.12);
+        color: #7f8c7e;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: .18em;
+        text-transform: uppercase;
+      }
       @keyframes orbit-spin { to { transform: rotate(360deg); } }
       @keyframes pulse { 0%,100% { opacity: .55; transform: scale(.92); } 50% { opacity: 1; transform: scale(1.08); } }
-      @media (max-width: 540px) { main { padding: 42px 23px 28px; border-radius: 25px; } .message { font-size: 14px; } footer { margin-top: 30px; } }
-      @media (prefers-reduced-motion: reduce) { .brand-mark::before,.status-dot { animation: none; } }
+      @media (max-width: 540px) {
+        body { padding: 18px; }
+        main { border-radius: 15px; }
+        .message { font-size: 14px; }
+        footer { margin-top: 30px; font-size: 9px; letter-spacing: .13em; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .brand-mark::before, .status-dot { animation: none; }
+        .home-link { transition: none; }
+      }
     </style>
   </head>
   <body>
+    <div class="network" aria-hidden="true"></div>
     <div class="orbit" aria-hidden="true"></div>
     <main>
       <div class="brand-mark"><img src="/codeforge-logo.webp" alt="CodeForge official logo" /></div>
-      <div class="status"><span class="status-dot" aria-hidden="true"></span>System maintenance</div>
-      <p class="eyebrow">CodeForge</p>
-      <h1>Something better is on its way.</h1>
-      <p class="message">CodeForge is temporarily unavailable while we make improvements. We’re working behind the scenes and will be back as soon as maintenance is complete.</p>
+      <div class="status"><span class="status-dot" aria-hidden="true"></span>Maintenance in progress</div>
+      <p class="eyebrow">CodeForge / System status</p>
+      <h1>We’ll be <span>back shortly.</span></h1>
+      <p class="message">We’re making a few improvements behind the scenes. CodeForge is temporarily unavailable while this work is underway. Please check back soon — thanks for your patience.</p>
       <div class="working">
-        <div class="working-icon" aria-hidden="true">⚙</div>
-        <div><div class="working-title">We’re working on it</div><div class="working-note">Thanks for your patience</div></div>
+        <div class="working-icon" aria-hidden="true">↻</div>
+        <div><div class="working-title">A little maintenance, a better experience</div><div class="working-note">Your work and data remain safe.</div></div>
       </div>
-      <footer>CodeForge - Developer Portfolio and Technical Blog</footer>
+      <a class="home-link" href="/">Return to CodeForge <span aria-hidden="true">↗</span></a>
+      <footer>CodeForge · Cloud · Systems · Security</footer>
     </main>
   </body>
 </html>`;
