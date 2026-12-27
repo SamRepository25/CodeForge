@@ -284,7 +284,8 @@ function Projects() {
                   </div>
                 )}
 
-                {p.image_url && <img src={p.image_url} alt={p.title + " project screenshot"} loading="lazy" className="mb-5 aspect-video w-full rounded-xl border border-border/70 object-cover" />}\n                <div className="mb-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-white/5 px-2.5 py-1 text-xs uppercase tracking-wider text-muted-foreground">
+                {p.image_url && <img src={p.image_url} alt={p.title + " project screenshot"} loading="lazy" className="mb-5 aspect-video w-full rounded-xl border border-border/70 object-cover" />}
+                <div className="mb-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-white/5 px-2.5 py-1 text-xs uppercase tracking-wider text-muted-foreground">
                   {p.category ?? "Project"}
                   {editMode && p.featured && <span className="ml-1 text-electric">★</span>}
                 </div>
