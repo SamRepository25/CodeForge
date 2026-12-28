@@ -19,6 +19,7 @@ import {
   Image as ImageIcon,
   LayoutDashboard,
   Mail,
+  Menu,
   MessageCircle,
   Monitor,
   Paperclip,
@@ -79,14 +80,14 @@ function formatSettingPreview(value: string | null | undefined) {
     .trim();
 }
 
-const navItems = [
-  ["overview", "Dashboard", LayoutDashboard], ["messages", "Messages", Mail], ["posts", "Blog", FileText], ["projects", "Projects", Briefcase],
-  ["education", "Education", GraduationCap], ["experience", "Experience", Briefcase], ["settings", "Website Settings", Settings], ["media", "Media Library", ImageIcon],
-  ["security", "Security", ShieldCheck], ["activity", "Audit / Activity", Activity], ["analytics", "Analytics", BarChart3], ["comments", "Comments", MessageCircle],
-  ["engagement", "Engagement", ClipboardList], ["bookmarks", "Bookmarks", BookOpen], ["search", "Global Search", Search], ["health", "System Health", RefreshCw],
-  ["export", "Export", Download], ["trash", "Trash / Recovery", Archive], ["profile", "Admin Profile", Users],
-  ["devices", "Devices", Monitor],
+const navGroups = [
+  { label: "Overview", items: [["overview", "Dashboard", LayoutDashboard]] },
+  { label: "Content", items: [["posts", "Blog", FileText], ["projects", "Projects", Briefcase], ["education", "Education", GraduationCap], ["experience", "Experience", Briefcase], ["media", "Media Library", ImageIcon]] },
+  { label: "Communication", items: [["messages", "Messages", Mail], ["comments", "Comments", MessageCircle], ["engagement", "Engagement", ClipboardList], ["bookmarks", "Bookmarks", BookOpen]] },
+  { label: "Insights", items: [["analytics", "Analytics", BarChart3], ["search", "Global Search", Search], ["activity", "Audit / Activity", Activity]] },
+  { label: "System", items: [["settings", "Website Settings", Settings], ["security", "Security", ShieldCheck], ["health", "System Health", RefreshCw], ["devices", "Devices", Monitor], ["export", "Export", Download], ["trash", "Trash / Recovery", Archive], ["profile", "Admin Profile", Users]] },
 ] as const;
+const navItems = navGroups.flatMap((group) => group.items);
 type AdminTab = (typeof navItems)[number][0];
 
 function Admin() {
@@ -106,6 +107,7 @@ function Admin() {
   });
   const isAdmin = access.data === true;
   const [tab, setTab] = useState<AdminTab>("overview");
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const messages = useQuery({ queryKey: ["admin-messages"], queryFn: async () => { const { data, error } = await supabase.from("contact_messages").select("id,name,email,subject,message,status,created_at,contact_attachments(id,file_name,mime_type,size_bytes,storage_path)").order("created_at", { ascending: false }); if (error) throw error; return (data ?? []) as ContactMessage[]; }, enabled: isAdmin });
   const posts = useQuery({ queryKey: ["admin-posts"], queryFn: async () => { const { data, error } = await supabase.from("posts").select("*").order("created_at", { ascending: false }); if (error) throw error; return data ?? []; }, enabled: isAdmin });
   const projects = useQuery({ queryKey: ["admin-projects"], queryFn: async () => { const { data, error } = await supabase.from("projects").select("*").order("order_index", { ascending: true }); if (error) throw error; return (data ?? []) as Project[]; }, enabled: isAdmin });
@@ -144,32 +146,52 @@ function Admin() {
     </section></SiteLayout>;
   }
 
-  return <SiteLayout><section className="mx-auto max-w-[1500px] px-4 pt-8 pb-20">
-    <div className="flex flex-wrap items-center justify-between gap-4"><Link to="/dashboard" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" /> Dashboard</Link><Button size="sm" variant="outline" className="rounded-xl" onClick={refreshAll}><RefreshCw className="mr-1.5 h-4 w-4" /> Refresh</Button></div>
-    <div className="mt-5"><div className="text-xs uppercase tracking-[0.18em] text-electric">Private administration</div><h1 className="mt-2 font-display text-4xl font-bold">CodeForge Control Center</h1><p className="mt-2 max-w-3xl text-sm text-muted-foreground">Manage content, messages, portfolio data, security, media and operational checks from one admin surface.</p></div>
-    <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8">{[["Posts",stats.posts,"posts"],["Published",stats.published,"posts"],["Projects",stats.projects,"projects"],["Messages",stats.messages,"messages"],["Unread",stats.unread,"messages"],["Comments",stats.comments,"comments"],["Pending",stats.pendingComments,"comments"],["Views",stats.views,"overview"]].map(([label,value,target]) => <button key={String(label)} type="button" onClick={() => setTab(target as AdminTab)} className="glass rounded-2xl p-4 text-left transition hover:-translate-y-0.5"><div className="text-xs text-muted-foreground">{label}</div><div className="mt-1 font-display text-2xl font-bold gradient-text">{value}</div></button>)}</div>
-    <div className="mt-8 overflow-x-auto pb-2"><div className="flex min-w-max gap-1 rounded-2xl border border-border/40 bg-background/40 p-1">{navItems.map(([value,label,Icon]) => <button key={value} type="button" onClick={() => setTab(value)} className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium transition ${tab === value ? "bg-electric text-background" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}><Icon className="h-3.5 w-3.5" /> {label}</button>)}</div></div>
-    <div className="mt-6">
-      {tab === "overview" && <Overview stats={stats} messages={messages.data ?? []} posts={posts.data ?? []} projects={projects.data ?? []} onTab={selectTab} />}
-      {tab === "messages" && <Messages messages={messages.data ?? []} refetch={messages.refetch} onActivity={recordActivity} />}
-      {tab === "posts" && <Posts posts={posts.data ?? []} refetch={posts.refetch} onActivity={recordActivity} />}
-      {tab === "projects" && <Projects projects={projects.data ?? []} refetch={projects.refetch} onActivity={recordActivity} />}
-      {tab === "education" && <TimelineManager title="Education" table="education" items={education.data ?? []} refetch={education.refetch} onActivity={recordActivity} />}
-      {tab === "experience" && <TimelineManager title="Experience" table="experience" items={experience.data ?? []} refetch={experience.refetch} onActivity={recordActivity} />}
-      {tab === "settings" && <WebsiteSettings settings={settings.data ?? []} refetch={settings.refetch} onActivity={recordActivity} />}
-      {tab === "media" && <MediaLibrary files={media.data ?? []} refetch={media.refetch} onActivity={recordActivity} />}
-      {tab === "security" && <SecurityTab />}
-      {tab === "activity" && <ActivityPanel />}
-      {tab === "analytics" && <AnalyticsPanel stats={stats} />}
-      {tab === "comments" && <CommentsPanel comments={comments.data ?? []} refetch={comments.refetch} onActivity={recordActivity} />}
-      {tab === "engagement" && <EngagementPanel posts={posts.data ?? []} />}
-      {tab === "bookmarks" && <BookmarksPanel posts={posts.data ?? []} />}
-      {tab === "search" && <GlobalSearch posts={posts.data ?? []} projects={projects.data ?? []} messages={messages.data ?? []} />}
-      {tab === "health" && <HealthPanel />}
-      {tab === "export" && <ExportPanel posts={posts.data ?? []} projects={projects.data ?? []} messages={messages.data ?? []} />}
-      {tab === "trash" && <TrashPanel messages={messages.data ?? []} refetch={messages.refetch} onActivity={recordActivity} />}
-      {tab === "profile" && <ProfilePanel userId={user?.id ?? ""} />}
-      {tab === "devices" && <DevicesPanel />}
+  return <SiteLayout><section className="mx-auto max-w-[1500px] px-4 pt-6 pb-20 sm:px-6 lg:px-8 lg:pt-8">
+    <div className="flex flex-wrap items-center justify-between gap-4"><Link to="/dashboard" className="inline-flex items-center gap-1 text-sm text-muted-foreground transition hover:text-foreground"><ArrowLeft className="h-4 w-4" /> Dashboard</Link><Button size="sm" variant="outline" className="rounded-xl" onClick={refreshAll}><RefreshCw className="mr-1.5 h-4 w-4" /> Refresh</Button></div>
+    <div className="mt-5"><div className="text-xs uppercase tracking-[0.18em] text-electric">Private administration</div><h1 className="mt-2 font-display text-3xl font-bold sm:text-4xl">CodeForge Control Center</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">Manage content, messages, portfolio data, security, media and operational checks from one admin surface.</p></div>
+    <div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8">{[["Posts",stats.posts,"posts"],["Published",stats.published,"posts"],["Projects",stats.projects,"projects"],["Messages",stats.messages,"messages"],["Unread",stats.unread,"messages"],["Comments",stats.comments,"comments"],["Pending",stats.pendingComments,"comments"],["Views",stats.views,"overview"]].map(([label,value,target]) => <button key={String(label)} type="button" onClick={() => setTab(target as AdminTab)} className="glass min-w-0 rounded-2xl p-4 text-left transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric"><div className="text-xs text-muted-foreground">{label}</div><div className="mt-1 font-display text-2xl font-bold gradient-text">{value}</div></button>)}</div>
+    <div className="mt-7 grid items-start gap-5 lg:grid-cols-[250px_minmax(0,1fr)] xl:gap-6">
+      <aside className="rounded-2xl border border-border/50 bg-background/45 p-3 shadow-sm backdrop-blur-xl lg:sticky lg:top-24">
+        <button type="button" aria-expanded={mobileNavOpen} aria-controls="admin-sidebar-navigation" onClick={() => setMobileNavOpen((open) => !open)} className="flex min-h-11 w-full items-center justify-between rounded-xl px-3 text-sm font-semibold text-foreground transition hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric lg:hidden">
+          <span className="inline-flex items-center gap-2"><Menu className="h-4 w-4 text-electric" /> Admin navigation</span><ChevronDown className={`h-4 w-4 transition-transform ${mobileNavOpen ? "rotate-180" : ""}`} />
+        </button>
+        <nav id="admin-sidebar-navigation" aria-label="Admin sections" className={`${mobileNavOpen ? "mt-3 grid" : "hidden"} gap-4 lg:grid`}>
+          {navGroups.map((group) => <div key={group.label}>
+            <h2 className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{group.label}</h2>
+            <div className="grid gap-1">
+              {group.items.map(([value,label,Icon]) => <button key={value} type="button" aria-current={tab === value ? "page" : undefined} onClick={() => { setTab(value); setMobileNavOpen(false); }} className={`group flex min-h-10 w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric ${tab === value ? "bg-electric text-background shadow-[0_5px_18px_rgba(100,255,110,0.16)]" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}>
+                <Icon className={`h-4 w-4 shrink-0 ${tab === value ? "text-background" : "text-muted-foreground group-hover:text-electric"}`} /><span className="min-w-0 flex-1">{label}</span>
+              </button>)}
+            </div>
+          </div>)}
+        </nav>
+      </aside>
+      <main className="min-w-0">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div><p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-electric">Workspace</p><h2 className="mt-1 font-display text-xl font-bold">{navItems.find(([value]) => value === tab)?.[1] ?? "Dashboard"}</h2></div>
+          <span className="rounded-full border border-border/50 bg-background/40 px-3 py-1 text-[11px] text-muted-foreground">CodeForge Admin</span>
+        </div>
+        {tab === "overview" && <Overview stats={stats} messages={messages.data ?? []} posts={posts.data ?? []} projects={projects.data ?? []} onTab={selectTab} />}
+        {tab === "messages" && <Messages messages={messages.data ?? []} refetch={messages.refetch} onActivity={recordActivity} />}
+        {tab === "posts" && <Posts posts={posts.data ?? []} refetch={posts.refetch} onActivity={recordActivity} />}
+        {tab === "projects" && <Projects projects={projects.data ?? []} refetch={projects.refetch} onActivity={recordActivity} />}
+        {tab === "education" && <TimelineManager title="Education" table="education" items={education.data ?? []} refetch={education.refetch} onActivity={recordActivity} />}
+        {tab === "experience" && <TimelineManager title="Experience" table="experience" items={experience.data ?? []} refetch={experience.refetch} onActivity={recordActivity} />}
+        {tab === "settings" && <WebsiteSettings settings={settings.data ?? []} refetch={settings.refetch} onActivity={recordActivity} />}
+        {tab === "media" && <MediaLibrary files={media.data ?? []} refetch={media.refetch} onActivity={recordActivity} />}
+        {tab === "security" && <SecurityTab />}
+        {tab === "activity" && <ActivityPanel />}
+        {tab === "analytics" && <AnalyticsPanel stats={stats} />}
+        {tab === "comments" && <CommentsPanel comments={comments.data ?? []} refetch={comments.refetch} onActivity={recordActivity} />}
+        {tab === "engagement" && <EngagementPanel posts={posts.data ?? []} />}
+        {tab === "bookmarks" && <BookmarksPanel posts={posts.data ?? []} />}
+        {tab === "search" && <GlobalSearch posts={posts.data ?? []} projects={projects.data ?? []} messages={messages.data ?? []} />}
+        {tab === "health" && <HealthPanel />}
+        {tab === "export" && <ExportPanel posts={posts.data ?? []} projects={projects.data ?? []} messages={messages.data ?? []} />}
+        {tab === "trash" && <TrashPanel messages={messages.data ?? []} refetch={messages.refetch} onActivity={recordActivity} />}
+        {tab === "profile" && <ProfilePanel userId={user?.id ?? ""} />}
+        {tab === "devices" && <DevicesPanel />}
+      </main>
     </div>
   </section></SiteLayout>;
 }
