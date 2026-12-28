@@ -20,7 +20,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-background/55 shadow-[0_8px_30px_rgba(0,0,0,0.18)] backdrop-blur-2xl backdrop-saturate-150">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-5 px-5 py-4 sm:px-8 lg:px-10">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:gap-5 sm:px-8 sm:py-4 lg:px-10">
         <Link to="/" className="group flex shrink-0 items-center gap-3" onClick={() => setOpen(false)} aria-label="CodeForge home">
           <img src="/codeforge-logo.webp" alt="" width={36} height={36} className="h-9 w-9 shrink-0 object-contain" />
           <span className="flex flex-col leading-none">
@@ -52,13 +52,13 @@ export function Navbar() {
       </div>
 
       {open && (
-        <nav id="mobile-primary-navigation" aria-label="Mobile navigation" className="border-t border-white/10 bg-background/70 px-5 py-3 backdrop-blur-2xl sm:px-8 md:hidden">
+        <nav id="mobile-primary-navigation" aria-label="Mobile navigation" className="max-h-[calc(100svh-4rem)] overflow-y-auto border-t border-white/10 bg-[#080d08]/95 px-4 py-2 shadow-[0_18px_36px_rgba(0,0,0,0.28)] backdrop-blur-2xl sm:px-8 sm:py-3 md:hidden">
           <div className="mx-auto max-w-7xl">
             {NAV.map((item, index) => {
               const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
               return (
                 <Link key={item.to} to={item.to} aria-current={active ? "page" : undefined} onClick={() => setOpen(false)}
-                  className={"flex min-h-12 items-center justify-between border-b border-border/50 text-sm font-medium " + (active ? "text-electric" : "text-muted-foreground hover:text-foreground")}>
+                  className={"flex min-h-14 items-center justify-between border-b border-border/50 py-2 text-sm font-medium transition-colors " + (active ? "text-electric" : "text-muted-foreground hover:text-foreground")}>
                   <span>{item.label}</span><span className="font-mono text-[10px] text-muted-foreground">0{index + 1}</span>
                 </Link>
               );
