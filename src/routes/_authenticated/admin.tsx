@@ -133,6 +133,7 @@ function Admin() {
   const isAdmin = access.data === true;
   const [tab, setTab] = useState<AdminTab>("overview");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const messages = useQuery({ queryKey: ["admin-messages"], queryFn: async () => { const { data, error } = await supabase.from("contact_messages").select("id,name,email,subject,message,status,created_at,contact_attachments(id,file_name,mime_type,size_bytes,storage_path)").order("created_at", { ascending: false }); if (error) throw error; return (data ?? []) as ContactMessage[]; }, enabled: isAdmin });
   const posts = useQuery({ queryKey: ["admin-posts"], queryFn: async () => { const { data, error } = await supabase.from("posts").select("*").order("created_at", { ascending: false }); if (error) throw error; return data ?? []; }, enabled: isAdmin });
   const projects = useQuery({ queryKey: ["admin-projects"], queryFn: async () => { const { data, error } = await supabase.from("projects").select("*").order("order_index", { ascending: true }); if (error) throw error; return (data ?? []) as Project[]; }, enabled: isAdmin });
@@ -141,7 +142,31 @@ function Admin() {
   const comments = useQuery({ queryKey: ["admin-comments"], queryFn: async () => { const { data, error } = await supabase.from("guest_comments").select("*").order("created_at", { ascending: false }); if (error) throw error; return data ?? []; }, enabled: isAdmin });
   const settings = useQuery({ queryKey: ["admin-site-settings"], queryFn: async () => { const { data, error } = await supabase.from("site_settings").select("*").order("key", { ascending: true }); if (error) throw error; return data ?? []; }, enabled: isAdmin });
   const media = useQuery({ queryKey: ["admin-media"], queryFn: async () => { const { data, error } = await supabase.storage.from("site-media").list("", { limit: 100, sortBy: { column: "updated_at", order: "desc" } }); if (error) throw error; return (data ?? []) as MediaFile[]; }, enabled: isAdmin });
-  const refreshAll = () => { void Promise.all([messages.refetch(), posts.refetch(), projects.refetch(), education.refetch(), experience.refetch(), comments.refetch(), settings.refetch(), media.refetch()]); };
+  const refreshAll = async () => {
+    if (isRefreshing) return;
+    setIsRefreshing(true);
+    try {
+      const results = await Promise.all([
+        messages.refetch(),
+        posts.refetch(),
+        projects.refetch(),
+        education.refetch(),
+        experience.refetch(),
+        comments.refetch(),
+        settings.refetch(),
+        media.refetch(),
+      ]);
+      if (results.some((result) => result.isError)) {
+        toast.error("Some admin data could not be refreshed.");
+      } else {
+        toast.success("Admin data refreshed.");
+      }
+    } catch {
+      toast.error("Unable to refresh admin data. Please try again.");
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
   const stats: AdminStats = useMemo(() => ({ posts: posts.data?.length ?? 0, published: posts.data?.filter((p) => p.published).length ?? 0, projects: projects.data?.length ?? 0, messages: messages.data?.length ?? 0, unread: messages.data?.filter((m) => m.status === "unread").length ?? 0, comments: comments.data?.length ?? 0, pendingComments: comments.data?.filter((c) => !c.approved).length ?? 0, views: posts.data?.reduce((sum, p) => sum + (p.views ?? 0), 0) ?? 0 }), [posts.data, projects.data, messages.data, comments.data]);
   const recordActivity = async (action: string, resource: string, resourceId?: string) => { if (!user) return; await recordAdminAudit(action, resource, resourceId); };
   const selectTab = (value: string) => setTab(value as AdminTab);
@@ -172,7 +197,7 @@ function Admin() {
   }
 
   return <SiteLayout><section className="mx-auto max-w-[1500px] px-4 pt-6 pb-20 sm:px-6 lg:px-8 lg:pt-8">
-    <div className="flex flex-wrap items-center justify-between gap-4"><Link to="/dashboard" className="inline-flex items-center gap-1 text-sm text-muted-foreground transition hover:text-foreground"><ArrowLeft className="h-4 w-4" /> Dashboard</Link><Button size="sm" variant="outline" className="rounded-xl" onClick={refreshAll}><RefreshCw className="mr-1.5 h-4 w-4" /> Refresh</Button></div>
+    <div className="flex flex-wrap items-center justify-between gap-4"><Link to="/dashboard" className="inline-flex items-center gap-1 text-sm text-muted-foreground transition hover:text-foreground"><ArrowLeft className="h-4 w-4" /> Dashboard</Link><Button size="sm" variant="outline" className="rounded-xl" onClick={() => void refreshAll()} disabled={isRefreshing} aria-busy={isRefreshing}><RefreshCw className={`mr-1.5 h-4 w-4 transition-transform ${isRefreshing ? "animate-spin" : ""}`} />{isRefreshing ? "Refreshing…" : "Refresh"}</Button></div>
     <div className="mt-5"><div className="text-xs uppercase tracking-[0.18em] text-electric">Private administration</div><h1 className="mt-2 font-display text-3xl font-bold sm:text-4xl">CodeForge Control Center</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">Manage content, messages, portfolio data, security, media and operational checks from one admin surface.</p></div>
     <div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8">{[["Posts",stats.posts,"posts"],["Published",stats.published,"posts"],["Projects",stats.projects,"projects"],["Messages",stats.messages,"messages"],["Unread",stats.unread,"messages"],["Comments",stats.comments,"comments"],["Pending",stats.pendingComments,"comments"],["Views",stats.views,"overview"]].map(([label,value,target]) => <button key={String(label)} type="button" onClick={() => setTab(target as AdminTab)} className="glass min-w-0 rounded-2xl p-4 text-left transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric"><div className="text-xs text-muted-foreground">{label}</div><div className="mt-1 font-display text-2xl font-bold gradient-text">{value}</div></button>)}</div>
     <div className="mt-7 grid items-start gap-5 lg:grid-cols-[250px_minmax(0,1fr)] xl:gap-6">
