@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import {
+  type LucideIcon,
   Activity,
   Archive,
   ArrowLeft,
@@ -80,15 +81,39 @@ function formatSettingPreview(value: string | null | undefined) {
     .trim();
 }
 
-const navGroups = [
+type AdminTab =
+  | "overview"
+  | "posts"
+  | "projects"
+  | "education"
+  | "experience"
+  | "media"
+  | "messages"
+  | "comments"
+  | "engagement"
+  | "bookmarks"
+  | "analytics"
+  | "search"
+  | "activity"
+  | "settings"
+  | "security"
+  | "health"
+  | "devices"
+  | "export"
+  | "trash"
+  | "profile";
+
+type AdminNavItem = readonly [value: AdminTab, label: string, icon: LucideIcon];
+type AdminNavGroup = { readonly label: string; readonly items: readonly AdminNavItem[] };
+
+const navGroups: readonly AdminNavGroup[] = [
   { label: "Overview", items: [["overview", "Dashboard", LayoutDashboard]] },
   { label: "Content", items: [["posts", "Blog", FileText], ["projects", "Projects", Briefcase], ["education", "Education", GraduationCap], ["experience", "Experience", Briefcase], ["media", "Media Library", ImageIcon]] },
   { label: "Communication", items: [["messages", "Messages", Mail], ["comments", "Comments", MessageCircle], ["engagement", "Engagement", ClipboardList], ["bookmarks", "Bookmarks", BookOpen]] },
   { label: "Insights", items: [["analytics", "Analytics", BarChart3], ["search", "Global Search", Search], ["activity", "Audit / Activity", Activity]] },
   { label: "System", items: [["settings", "Website Settings", Settings], ["security", "Security", ShieldCheck], ["health", "System Health", RefreshCw], ["devices", "Devices", Monitor], ["export", "Export", Download], ["trash", "Trash / Recovery", Archive], ["profile", "Admin Profile", Users]] },
-] as const;
-const navItems = navGroups.flatMap((group) => group.items);
-type AdminTab = (typeof navItems)[number][0];
+];
+const navItems: AdminNavItem[] = navGroups.flatMap((group) => group.items);
 
 function Admin() {
   const { user, loading: authLoading } = useAuth();
