@@ -206,9 +206,9 @@ function Admin() {
           <span className="inline-flex items-center gap-2"><Menu className="h-4 w-4 text-electric" /> Admin navigation</span><ChevronDown className={`h-4 w-4 transition-transform ${mobileNavOpen ? "rotate-180" : ""}`} />
         </button>
         <nav id="admin-sidebar-navigation" aria-label="Admin sections" className={`${mobileNavOpen ? "mt-3 grid" : "hidden"} gap-3 sm:gap-4 lg:grid`}>
-          {navGroups.map((group) => <div key={group.label}>
+          {navGroups.map((group) => <div key={group.label} className="min-w-0">
             <h2 className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">{group.label}</h2>
-            <div className="grid gap-1">
+            <div className="grid grid-cols-2 gap-1 sm:grid-cols-1">
               {group.items.map(([value,label,Icon]) => <button key={value} type="button" aria-current={tab === value ? "page" : undefined} onClick={() => { setTab(value); setMobileNavOpen(false); }} className={`group flex min-h-11 min-w-0 w-full items-center gap-2 rounded-xl px-2 py-2 text-left text-xs font-medium transition-colors sm:gap-3 sm:px-3 sm:text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric ${tab === value ? "bg-electric text-background shadow-[0_5px_18px_rgba(100,255,110,0.16)]" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}>
                 <Icon className={`h-4 w-4 shrink-0 ${tab === value ? "text-background" : "text-muted-foreground group-hover:text-electric"}`} /><span className="min-w-0 flex-1 break-words leading-4">{label}</span>
               </button>)}
@@ -324,7 +324,7 @@ function OperationalStatus({ stats }: { stats: AdminStats }) {
   const statusIcon = (state: OperationalState) =>
     state === "healthy" ? <Check className="h-3.5 w-3.5" /> : null;
 
-  return <div className="glass rounded-2xl p-6">
+  return <div className="glass min-w-0 rounded-2xl p-4 sm:p-6">
     <div className="flex items-center justify-between gap-3">
       <h2 className="font-display text-xl font-bold">Operational status</h2>
       <Button size="sm" variant="outline" className="rounded-lg" onClick={() => void check()}>
@@ -466,5 +466,6 @@ function ProfilePanel({ userId }: { userId: string }) { const profile=useQuery({
 function Panel({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) { return <div className="glass min-w-0 rounded-2xl p-4 sm:p-6"><div className="mb-6"><h2 className="font-display text-xl font-bold">{title}</h2>{description&&<p className="mt-1 text-sm text-muted-foreground">{description}</p>}</div>{children}</div>; }
 function Field({ label, children }: { label: string; children: React.ReactNode }) { return <div><Label className="text-xs uppercase tracking-wider text-muted-foreground">{label}</Label><div className="mt-1.5">{children}</div></div>; }
 function Empty({ label }: { label: string }) { return <div className="py-10 text-center text-sm text-muted-foreground">{label}</div>; }
+
 
 
