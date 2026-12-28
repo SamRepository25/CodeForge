@@ -69,17 +69,26 @@ function Home() {
     queryFn: async () => {
       const { data, error } = await supabase.from("projects").select("*").order("order_index");
       if (error) throw error;
-      const priority = (project: { title?: string | null; slug?: string | null }) => {
+      const allProjects = data ?? [];
+      const matchesProject = (project: { title?: string | null; slug?: string | null }, kind: "vsat" | "linux" | "adaptive") => {
         const title = (project.title ?? "").toLowerCase();
         const slug = (project.slug ?? "").toLowerCase();
-        if (slug.includes("vulnerability") || (title.includes("vulnerability") && title.includes("assessment"))) return 0;
-        if (slug.includes("adaptive-learning") || title.includes("adaptive learning schedule planner")) return 1;
-        if (slug.includes("linux-system-monitor") || title === "linux system monitor") return 2;
-        return 99;
+        if (kind === "vsat") {
+          return slug === "vsat" || slug.includes("vulnerability") ||
+            title === "vsat" || (title.includes("vulnerability") && title.includes("assessment"));
+        }
+        if (kind === "linux") {
+          return slug.includes("linux-system-monitor") || title === "linux system monitor";
+        }
+        return slug.includes("adaptive-learning") || title.includes("adaptive learning");
       };
-      return (data ?? [])
-        .filter((project) => project.featured)
-        .sort((a, b) => priority(a) - priority(b)) as FeaturedProject[];
+
+      // Keep the homepage focused on these three projects, in the requested order.
+      return [
+        allProjects.find((project) => matchesProject(project, "vsat")),
+        allProjects.find((project) => matchesProject(project, "linux")),
+        allProjects.find((project) => matchesProject(project, "adaptive")),
+      ].filter((project) => project != null) as FeaturedProject[];
     },
   });
 
