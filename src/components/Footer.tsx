@@ -74,7 +74,6 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col gap-3 border-t border-border/70 pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <span>CodeForge © {new Date().getFullYear()} — All Rights Reserved.</span>
-          <span>React · TypeScript · Tailwind CSS · TanStack</span>
         </div>
       </div>
     </footer>
