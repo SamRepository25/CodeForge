@@ -668,7 +668,7 @@ h1, h2, h3, h4 {
 }
 @media (max-width: 767px) {
   body { background-attachment: scroll; }
-  .site-main > section { padding-top: clamp(2.5rem, 9vw, 4rem); }
+  /* Let each route's responsive spacing utilities control its own top rhythm. */
   .site-main h1 { letter-spacing: -0.045em; }
   .site-main .glass,
   .site-main .glass-strong { border-radius: 10px; }
@@ -724,4 +724,44 @@ h1, h2, h3, h4 {
 }
 @media (prefers-reduced-motion: reduce) {
   .site-shell::before { transition: none; }
+}
+
+
+/* --------------------------------------------------------------------------
+   Mobile responsive polish — public pages and shared navigation
+--------------------------------------------------------------------------- */
+@media (max-width: 767px) {
+  .site-main { overflow-x: clip; }
+  .site-main > section { min-width: 0; }
+  .site-main h1,
+  .site-main h2,
+  .site-main h3 { overflow-wrap: anywhere; }
+  .site-main p,
+  .site-main a,
+  .site-main button { overflow-wrap: anywhere; }
+  .site-main img,
+  .site-main video,
+  .site-main iframe { max-width: 100%; }
+  .site-main .prose-content { overflow-wrap: anywhere; }
+  .site-main .prose-content pre { max-width: 100%; }
+  .site-main .prose-table-wrap { max-width: calc(100vw - 2rem); }
+  .site-main .prose-content table { font-size: 0.875rem; }
+  .site-main .prose-content th,
+  .site-main .prose-content td { min-width: 140px; padding: 0.7rem 0.75rem; }
+  .site-main input,
+  .site-main textarea,
+  .site-main select { max-width: 100%; }
+  .site-main button,
+  .site-main a { -webkit-tap-highlight-color: transparent; }
+}
+@media (max-width: 420px) {
+  .site-main .editorial-kicker { font-size: 10px; letter-spacing: 0.12em; }
+  .site-main .editorial-display { letter-spacing: -0.05em; }
+  .site-main .glass { border-radius: 10px; }
+}
+@media (max-width: 360px) {
+  .site-main .editorial-display { letter-spacing: -0.055em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-main .group:hover { transform: none !important; }
 }

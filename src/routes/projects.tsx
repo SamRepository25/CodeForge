@@ -136,7 +136,7 @@ function Projects() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-3xl">
             <div className="editorial-kicker text-electric">Portfolio</div>
-            <h1 className="editorial-display mt-2 text-5xl leading-tight text-foreground md:text-6xl">Projects & case studies</h1>
+            <h1 className="editorial-display mt-2 text-4xl leading-[1.08] text-foreground sm:text-5xl md:text-6xl">Projects & case studies</h1>
             <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">Selected work, the problems behind it, and the lessons learned while building practical software and security tools.</p>
           </div>
           {editMode && (
@@ -269,7 +269,7 @@ function Projects() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.08 }}
-                className={`group glass relative flex h-full flex-col rounded-2xl p-6 transition hover:-translate-y-1 ${editMode ? "outline-dashed outline-1 outline-violet/20 hover:outline-violet/50" : ""}`}
+                className={`group glass relative flex h-full min-w-0 flex-col rounded-2xl p-4 transition hover:-translate-y-1 sm:p-6 ${editMode ? "outline-dashed outline-1 outline-violet/20 hover:outline-violet/50" : ""}`}
               >
                 <div className="absolute inset-x-0 top-0 h-px rounded-t-2xl bg-gradient-to-r from-transparent via-violet to-transparent opacity-40" />
 
@@ -296,7 +296,7 @@ function Projects() {
                     <span key={t} className="rounded-md border border-border/60 px-2 py-0.5 text-xs font-mono text-muted-foreground">{t}</span>
                   ))}
                 </div>
-                <div className="mt-5 flex flex-wrap items-center gap-4">
+                <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
   <Link to="/projects/$slug" params={{ slug: p.slug }} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-electric hover:text-accent">Read case study <ExternalLink className="h-4 w-4" /></Link>
   {p.github_url && (
     <a

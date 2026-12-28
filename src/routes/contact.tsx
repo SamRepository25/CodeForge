@@ -142,7 +142,7 @@ function ContactPage() {
 
         <form
           onSubmit={handleSubmit}
-          className="glass space-y-5 rounded-2xl p-6 sm:p-8"
+          className="glass min-w-0 space-y-5 rounded-2xl p-4 sm:p-8"
           noValidate
         >
           {/* Honeypot — hidden from real visitors, bots tend to fill every field */}
@@ -216,7 +216,7 @@ function ContactPage() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-border/60 px-4 py-4 text-sm text-muted-foreground hover:border-electric/50 hover:text-foreground"
+                className="flex min-h-14 w-full flex-wrap items-center justify-center gap-2 rounded-xl border border-dashed border-border/60 px-3 py-4 text-center text-sm leading-5 text-muted-foreground transition-colors hover:border-electric/50 hover:text-foreground sm:px-4"
               >
                 <Paperclip className="h-4 w-4" />
                 Add files — images, PDF, DOC/PPT/XLS, TXT (up to {MAX_FILES}, 4MB total)
@@ -268,7 +268,7 @@ function ContactPage() {
           </Button>
         </form>
 
-        <p className="mt-6 flex items-center justify-center gap-1.5 text-center text-sm text-muted-foreground">
+        <p className="mt-6 flex flex-wrap items-center justify-center gap-1.5 text-center text-sm text-muted-foreground">
           <Mail className="h-3.5 w-3.5" />
           Prefer email?{" "}
           <a

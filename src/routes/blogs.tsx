@@ -57,7 +57,7 @@ function Blog() {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
             <div className="editorial-kicker text-electric">Journal</div>
-            <h1 className="editorial-display mt-2 text-5xl leading-tight text-foreground md:text-6xl">Journal</h1>
+            <h1 className="editorial-display mt-2 text-4xl leading-[1.08] text-foreground sm:text-5xl md:text-6xl">Journal</h1>
             <p className="mt-4 text-base leading-7 text-muted-foreground sm:text-lg">Practical notes on Linux, networking, cybersecurity and building useful software.</p>
           </div>
           <div className="relative w-full max-w-sm">
@@ -84,7 +84,7 @@ function Blog() {
         ) : (
           <>
             {featured && (
-              <Link to="/blogs/$slug" params={{ slug: featured.slug }} className="glass gradient-border mt-12 block overflow-hidden rounded-3xl p-8 transition hover:-translate-y-1 md:p-12">
+              <Link to="/blogs/$slug" params={{ slug: featured.slug }} className="glass gradient-border mt-8 block min-w-0 overflow-hidden rounded-2xl p-5 transition hover:-translate-y-1 sm:mt-12 sm:rounded-3xl sm:p-8 md:p-12">
                 <div className="text-xs uppercase tracking-wider text-electric">Featured · {featured.category}</div>
                 <h2 className="mt-3 font-display text-3xl font-bold md:text-4xl">{featured.title}</h2>
                 <p className="mt-3 max-w-2xl text-muted-foreground">{featured.excerpt}</p>
@@ -95,7 +95,7 @@ function Blog() {
             )}
             <div className="mt-10 grid gap-6 pb-20 md:grid-cols-2 lg:grid-cols-3">
               {rest.map((p) => (
-                <Link key={p.id} to="/blogs/$slug" params={{ slug: p.slug }} className="glass group flex flex-col rounded-2xl p-6 transition hover:-translate-y-1">
+                <Link key={p.id} to="/blogs/$slug" params={{ slug: p.slug }} className="glass group flex min-w-0 flex-col rounded-2xl p-5 transition hover:-translate-y-1 sm:p-6">
                   <div className="text-xs uppercase tracking-wider text-electric">{p.category ?? "Article"}</div>
                   <h3 className="mt-2 font-display text-lg font-semibold group-hover:gradient-text">{p.title}</h3>
                   <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{p.excerpt}</p>

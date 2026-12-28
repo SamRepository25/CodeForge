@@ -191,7 +191,7 @@ function EntrySection({
             initial={{ opacity: 0, x: -10 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            className={`group glass flex gap-5 rounded-2xl p-5 ${editMode ? "outline-dashed outline-1 outline-violet/20 hover:outline-violet/50" : ""}`}
+            className={`group glass flex min-w-0 gap-3 rounded-2xl p-4 sm:gap-5 sm:p-5 ${editMode ? "outline-dashed outline-1 outline-violet/20 hover:outline-violet/50" : ""}`}
           >
             <div
               className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${gradient}`}
@@ -265,13 +265,13 @@ export function AboutPage() {
             <div className="inline-flex items-center gap-2 rounded-full glass px-3 py-1.5 text-xs">
               <Sparkles className="h-3.5 w-3.5 text-violet" /> About me
             </div>
-            <h1 className="editorial-display mt-4 text-5xl leading-tight text-foreground md:text-6xl">
+            <h1 className="editorial-display mt-4 text-4xl leading-[1.08] text-foreground sm:text-5xl md:text-6xl">
               Hi, I'm{" "}
               <EditableText
                 value={s.about_name ?? "B SIMAK AHMED"}
                 onSave={(v) => saveSetting("about_name", v)}
                 as="span"
-                className="gradient-text font-display text-5xl font-bold md:text-6xl"
+                className="gradient-text break-words font-display text-4xl font-bold sm:text-5xl md:text-6xl"
               />
               .
             </h1>
@@ -346,12 +346,12 @@ export function AboutPage() {
       />
 
       <section className="mx-auto max-w-5xl px-4 py-12">
-        <div className="glass gradient-border rounded-3xl p-10 text-center">
+        <div className="glass gradient-border rounded-2xl p-5 text-center sm:rounded-3xl sm:p-10">
           <h2 className="font-display text-3xl font-bold">Let's build something together</h2>
           <p className="mt-2 text-muted-foreground">
             Open to collaborations, freelance work and conversations.
           </p>
-          <div className="mt-6 flex justify-center gap-3">
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Button
               asChild
               className="rounded-xl bg-gradient-to-r from-violet to-electric text-white"
