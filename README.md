@@ -1,8 +1,8 @@
-# 🚀 CodeForge
+# 🚀 CodeForgeDev
 
 > **Forge Ideas into Reality.**
 
-CodeForge is a personal developer portfolio and technical knowledge platform built to present projects, share technical writing, and document a hands-on journey through software development, cybersecurity, and systems.
+CodeForgeDev is a personal developer portfolio and technical knowledge platform built to present projects, share technical writing, and document a hands-on journey through software development, cybersecurity, and systems.
 
 **[Live Website](https://codeforgedev.vercel.app)** · **[GitHub Repository](https://github.com/SamRepository25/CodeForge)** · **[Releases](https://github.com/SamRepository25/CodeForge/releases)**
 
@@ -10,7 +10,7 @@ CodeForge is a personal developer portfolio and technical knowledge platform bui
 
 ## Overview
 
-CodeForge brings a developer portfolio, project showcase, technical blog, and private administration area together in one full-stack application.
+CodeForgeDev brings a developer portfolio, project showcase, technical blog, and private administration area together in one full-stack application.
 
 The platform is designed around practical engineering: building useful software, documenting what is learned, and treating security, accessibility, and maintainability as part of the development process.
 
@@ -70,7 +70,7 @@ The platform is designed around practical engineering: building useful software,
 At a high level, CodeForge separates the public website from protected administrative functionality. Supabase provides authentication and database services, while trusted server-side code handles operations that must not run with public browser credentials.
 
 ```text
-                         CodeForge
+                         CodeForgeDev
                             |
              +--------------+--------------+
              |                             |
@@ -194,7 +194,7 @@ Refer to the repository's migration documentation, [`MIGRATION.md`](./MIGRATION.
 
 ## Deployment
 
-CodeForge is hosted on **Vercel** and connected to its GitHub repository.
+CodeForgeDev is hosted on **Vercel** and connected to its GitHub repository.
 
 **Production:** https://codeforgedev.vercel.app
 
@@ -225,7 +225,7 @@ If you discover a security issue, please do not publish credentials or exploit d
 
 ## Roadmap
 
-CodeForge is an actively maintained personal project. Future work may include:
+CodeForgeDev is an actively maintained personal project. Future work may include:
 
 - [ ] Continued accessibility and responsive-design improvements.
 - [ ] More technical articles and detailed project case studies.
@@ -239,7 +239,7 @@ The roadmap is subject to change as the project evolves.
 
 ## Contributing and Feedback
 
-CodeForge is primarily a personal project, but constructive feedback and bug reports are welcome.
+CodeForgeDev is primarily a personal project, but constructive feedback and bug reports are welcome.
 
 When opening an issue, include:
 1. A clear description of the problem or suggestion.
@@ -258,7 +258,7 @@ See the **[GitHub Releases](https://github.com/SamRepository25/CodeForge/release
 
 ## License
 
-CodeForge is distributed under a **Proprietary License**. See [`LICENSE`](./LICENSE) for the applicable terms.
+CodeForgeDev is distributed under a **Proprietary License**. See [`LICENSE`](./LICENSE) for the applicable terms.
 
 ---
 
@@ -273,4 +273,4 @@ Computer Science & Engineering student interested in cybersecurity, systems, clo
 
 ---
 
-<p align="center"><strong>CodeForge — Forge Ideas into Reality. 🚀</strong></p>
+<p align="center"><strong>CodeForgeDev — Forge Ideas into Reality. 🚀</strong></p>
