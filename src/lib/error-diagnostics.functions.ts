@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { randomUUID } from "node:crypto";
 
+type DiagnosticJson = string | number | boolean | null | DiagnosticJson[] | { [key: string]: DiagnosticJson };
+
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const ERROR_CODE_PATTERN = /^CFD-[A-Z0-9-]{3,48}$/;
 
@@ -28,7 +30,7 @@ async function insertIncident(input: {
   method: string;
   source: "server" | "client" | "router" | "api" | "database" | "auth" | "platform";
   summary: string;
-  details: Record<string, unknown>;
+  details: { [key: string]: DiagnosticJson };
 }) {
   const { url, key } = serviceConfig();
   const response = await fetch(`${url}/rest/v1/error_incidents`, {
@@ -65,7 +67,7 @@ export async function recordServerIncident(input: {
   route: string;
   method: string;
   summary: string;
-  details?: Record<string, unknown>;
+  details?: { [key: string]: DiagnosticJson };
 }) {
   try {
     await insertIncident({
@@ -180,7 +182,7 @@ export const lookupErrorIncidents = createServerFn({ method: "POST" })
       source: string;
       severity: string;
       summary: string;
-      diagnostic_details: Record<string, unknown>;
+      diagnostic_details: { [key: string]: DiagnosticJson };
       deployment_id: string | null;
       created_at: string;
     }>;
