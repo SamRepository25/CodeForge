@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/_authenticated/admin/diagnostics")({
-  ssr: false,
   head: () => ({ meta: [{ title: "Observability Center — CodeForgeDev" }, { name: "robots", content: "noindex, nofollow" }] }),
   component: ObservabilityCenter,
   errorComponent: DiagnosticsRouteError,
