@@ -1,9 +1,9 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   Activity, AlertCircle, AlertTriangle, ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight,
-  Clock3, Copy, ExternalLink, Filter, Layers3, RefreshCw, Search, Server, ShieldCheck,
-  Signal, TerminalSquare, X,
+  Clock3, Copy, Filter, Layers3, RefreshCw, Search, ShieldCheck, Signal, TerminalSquare, X,
 } from "lucide-react";
 import { getErrorMonitoringData } from "@/lib/error-diagnostics.functions";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,11 +14,11 @@ export const Route = createFileRoute("/_authenticated/admin/diagnostics")({
   ssr: false,
   beforeLoad: async () => {
     const { data: userData, error } = await supabase.auth.getUser();
-    if (error || !userData.user) throw new Error("Administrator authentication required.");
+    if (error || !userData.user) throw redirect({ to: "/auth" });
     const { data: roles, error: roleError } = await supabase.from("user_roles").select("role").eq("user_id", userData.user.id);
-    if (roleError || !(roles ?? []).some((role) => role.role === "admin")) throw new Error("Administrator access required.");
+    if (roleError || !(roles ?? []).some((role) => role.role === "admin")) throw redirect({ to: "/admin" });
     const { data: aal, error: aalError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-    if (aalError || aal?.currentLevel !== "aal2") throw new Error("Multi-factor verification required.");
+    if (aalError || aal?.currentLevel !== "aal2") throw redirect({ to: "/mfa-verify" });
   },
   head: () => ({ meta: [{ title: "Observability Center — CodeForgeDev" }, { name: "robots", content: "noindex, nofollow" }] }),
   component: ObservabilityCenter,
@@ -167,7 +167,7 @@ function ObservabilityCenter() {
   </div>;
 }
 
-function Metric({icon,label,value,note,tone="green"}:{icon:React.ReactNode;label:string;value:string;note:string;tone?:string}) {
+function Metric({icon,label,value,note,tone="green"}:{icon:ReactNode;label:string;value:string;note:string;tone?:string}) {
   const colors:Record<string,string>={green:"text-emerald-300",red:"text-red-300",amber:"text-amber-300",blue:"text-sky-300"};
   return <div className="rounded-2xl border border-emerald-100/10 bg-[#0d1511] p-4"><div className="flex items-center justify-between"><span className="text-xs text-emerald-100/50">{label}</span><span className={`h-4 w-4 ${colors[tone]}`}>{icon}</span></div><p className="mt-3 font-display text-3xl font-semibold">{value}</p><p className="mt-1 text-[10px] text-emerald-100/30">{note}</p></div>;
 }
