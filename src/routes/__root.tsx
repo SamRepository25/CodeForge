@@ -9,7 +9,8 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { reportClientIncident } from "@/lib/error-diagnostics.functions";
 import { Analytics } from "@vercel/analytics/react";
 import appCss from "../styles.css?url";
 import { AuthProvider } from "@/hooks/use-auth";
@@ -18,6 +19,7 @@ import { EditModeProvider } from "@/contexts/EditModeContext";
 import { MaintenanceGate } from "@/components/MaintenanceGate";
 
 function NotFoundComponent() {
+  const requestId = useRequestId();
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="glass max-w-md rounded-2xl p-10 text-center">
@@ -37,9 +39,27 @@ function NotFoundComponent() {
   );
 }
 
+function useRequestId() {
+  const [requestId] = useState(() => {
+    try { return globalThis.crypto.randomUUID(); } catch { return `cfd-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`; }
+  });
+  return requestId;
+}
+
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
-  console.error(error);
   const router = useRouter();
+  const requestId = useRequestId();
+  useEffect(() => {
+    console.error("[CodeForge] client route error", { requestId, error });
+    void reportClientIncident({ data: {
+      requestId,
+      route: typeof window === "undefined" ? "/" : window.location.pathname,
+      name: error instanceof Error ? error.name : "UnknownError",
+      message: error instanceof Error ? error.message : "Unknown client error",
+      stack: error instanceof Error ? error.stack ?? "" : "",
+      userAgent: typeof navigator === "undefined" ? "" : navigator.userAgent,
+    }}).catch(() => undefined);
+  }, [error, requestId]);
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="glass max-w-md rounded-2xl p-8 text-center">
