@@ -161,14 +161,14 @@ function Dashboard() {
 
   return (
     <SiteLayout>
-      <section className="mx-auto max-w-7xl px-4 pt-12">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+      <section className="dashboard-page mx-auto max-w-7xl min-w-0 px-4 pt-12">
+        <div className="dashboard-page-header flex flex-wrap items-end justify-between gap-4">
           <div>
             <div className="text-xs uppercase tracking-[0.18em] text-electric">Dashboard</div>
-            <h1 className="mt-2 font-display text-4xl font-bold">Welcome back{profile.display_name ? `, ${profile.display_name}` : ""}</h1>
+            <h1 className="dashboard-page-title mt-2 font-display text-4xl font-bold">Welcome back{profile.display_name ? `, ${profile.display_name}` : ""}</h1>
             <p className="mt-1 text-sm text-muted-foreground">{user?.email}</p>
           </div>
-          <div className="flex gap-2">
+          <div className="dashboard-page-actions flex gap-2">
             {isAdmin && (
               <Button asChild variant="outline" className="rounded-xl">
                 <Link to="/admin"><ShieldCheck className="mr-1.5 h-4 w-4" />Admin</Link>
@@ -194,7 +194,7 @@ function Dashboard() {
         </div>
 
         <Tabs defaultValue="posts" className="mt-10">
-          <TabsList>
+          <TabsList className="dashboard-tabs-list">
             <TabsTrigger value="posts">My posts</TabsTrigger>
             <TabsTrigger value="bookmarks">Bookmarks</TabsTrigger>
             <TabsTrigger value="settings"><Settings className="mr-1.5 h-3 w-3" />Settings</TabsTrigger>
@@ -210,14 +210,14 @@ function Dashboard() {
             <div className="glass divide-y divide-border/40 rounded-2xl">
               {(posts.data ?? []).length === 0 && <div className="p-8 text-center text-sm text-muted-foreground">No posts yet. Create your first article.</div>}
               {(posts.data ?? []).map((p) => (
-                <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
-                  <div>
-                    <div className="font-semibold">{p.title}</div>
+                <div key={p.id} className="dashboard-post-row flex flex-wrap items-center justify-between gap-3 p-4">
+                  <div className="dashboard-post-copy min-w-0">
+                    <div className="break-words font-semibold">{p.title}</div>
                     <div className="mt-0.5 text-xs text-muted-foreground">
                       {p.published ? <span className="text-electric">Published</span> : "Draft"} · <Eye className="ml-1 inline h-3 w-3" /> {p.views} views
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="dashboard-post-actions flex items-center gap-2">
                     {p.published && <Link to="/blogs/$slug" params={{ slug: p.slug }} className="text-xs text-electric">View</Link>}
                     <Button asChild size="sm" variant="outline" className="rounded-lg">
                       <Link to="/dashboard/edit/$id" params={{ id: p.id }}><Edit className="h-3.5 w-3.5" /></Link>
@@ -245,7 +245,7 @@ function Dashboard() {
           </TabsContent>
 
           <TabsContent value="settings" className="mt-6">
-            <form onSubmit={saveProfile} className="glass rounded-2xl p-6">
+            <form onSubmit={saveProfile} className="dashboard-profile-form glass rounded-2xl p-6">
               <h3 className="font-display text-lg font-semibold">Profile settings</h3>
               <div className="mt-5 grid gap-4 md:grid-cols-2">
                 <FormField name="display_name" label="Display name" value={profileDraft.display_name ?? ""} disabled={!isEditingProfile} onChange={(value) => setProfileDraft((draft) => ({ ...draft, display_name: value }))} />
