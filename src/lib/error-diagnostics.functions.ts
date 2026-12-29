@@ -187,3 +187,81 @@ export const lookupErrorIncidents = createServerFn({ method: "POST" })
       created_at: string;
     }>;
   });
+
+
+function validateMonitoringQuery(data: unknown) {
+  if (!data || typeof data !== "object") throw new Error("Invalid monitoring request.");
+  const value = data as Record<string, unknown>;
+  const accessToken = text(value.accessToken, 4096);
+  if (!accessToken) throw new Error("Administrator authentication required.");
+  const page = Math.max(1, Math.min(10000, Number(value.page) || 1));
+  const pageSize = Math.max(10, Math.min(100, Number(value.pageSize) || 25));
+  const search = text(value.search, 160).trim();
+  const severity = text(value.severity, 24).trim().toLowerCase();
+  const source = text(value.source, 24).trim().toLowerCase();
+  const since = text(value.since, 40).trim();
+  return { accessToken, page, pageSize, search, severity, source, since };
+}
+
+export const getErrorMonitoringData = createServerFn({ method: "POST" })
+  .inputValidator(validateMonitoringQuery)
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: authData, error: authError } = await supabaseAdmin.auth.getUser(data.accessToken);
+    if (authError || !authData.user) throw new Error("Administrator authentication required.");
+    const { data: claimsData, error: claimsError } = await supabaseAdmin.auth.getClaims(data.accessToken);
+    if (claimsError || claimsData?.claims?.aal !== "aal2") throw new Error("Multi-factor verification required.");
+    const { data: role, error: roleError } = await supabaseAdmin.from("user_roles").select("role")
+      .eq("user_id", authData.user.id).eq("role", "admin").maybeSingle();
+    if (roleError || !role) throw new Error("Administrator access required.");
+
+    const { url, key } = serviceConfig();
+    const headers = { apikey: key, Authorization: `Bearer ${key}`, Prefer: "count=exact" };
+    const params = new URLSearchParams({
+      select: "request_id,error_code,http_status,route,method,source,severity,summary,diagnostic_details,deployment_id,created_at",
+      order: "created_at.desc",
+      limit: String(data.pageSize),
+      offset: String((data.page - 1) * data.pageSize),
+    });
+    if (data.search) {
+      const safe = data.search.replace(/[,*()]/g, " ").slice(0, 120);
+      params.set("or", `(request_id.ilike.*${safe}*,error_code.ilike.*${safe}*,route.ilike.*${safe}*,summary.ilike.*${safe}*)`);
+    }
+    if (data.severity && data.severity !== "all") params.set("severity", `eq.${data.severity}`);
+    if (data.source && data.source !== "all") params.set("source", `eq.${data.source}`);
+    if (data.since) params.set("created_at", `gte.${data.since}`);
+
+    const response = await fetch(`${url}/rest/v1/error_incidents?${params}`, { headers });
+    if (!response.ok) throw new Error("Unable to retrieve incident records.");
+    const incidents = await response.json();
+    const range = response.headers.get("content-range") ?? "*/0";
+    const total = Number(range.split("/")[1] ?? 0) || 0;
+
+    const count = async (filter?: string) => {
+      const countParams = new URLSearchParams({ select: "request_id", limit: "1" });
+      if (filter) {
+        const [column, operator, value] = filter.split("|");
+        countParams.set(column, `${operator}.${value}`);
+      }
+      const result = await fetch(`${url}/rest/v1/error_incidents?${countParams}`, {
+        method: "HEAD",
+        headers: { ...headers, Prefer: "count=exact" },
+      });
+      if (!result.ok) return null;
+      const contentRange = result.headers.get("content-range") ?? "*/0";
+      return Number(contentRange.split("/")[1] ?? 0) || 0;
+    };
+    const since24h = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const [critical, errors, last24h] = await Promise.all([
+      count("severity|eq|critical"),
+      count("severity|eq|error"),
+      count(`created_at|gte|${since24h}`),
+    ]);
+    return {
+      incidents,
+      total,
+      page: data.page,
+      pageSize: data.pageSize,
+      metrics: { critical, errors, last24h },
+    };
+  });
