@@ -1,22 +1,37 @@
-# 🚀 CodeForgeDev
 
-> **Forge Ideas into Reality.**
+<div align="center">
 
-CodeForgeDev is a personal developer portfolio and technical knowledge platform built to present projects, share technical writing, and document a hands-on journey through software development, cybersecurity, and systems.
+<img src="https://raw.githubusercontent.com/SamRepository25/CodeForge/main/public/codeforge-logo.webp" alt="CodeForgeDev logo" width="112" />
 
-**[Live Website](https://codeforgedev.vercel.app)** · **[GitHub Repository](https://github.com/SamRepository25/CodeForge)** · **[Releases](https://github.com/SamRepository25/CodeForge/releases)**
+# CODEFORGEDEV
+
+### Forge Ideas into Reality.
+
+**A personal developer portfolio · Cybersecurity · Systems · Engineering**
+
+[![Website](https://img.shields.io/badge/LIVE_WEBSITE-0B1510?style=for-the-badge&logo=vercel&logoColor=9BE28F)](https://codeforgedev.vercel.app)
+[![Repository](https://img.shields.io/badge/GITHUB_REPOSITORY-0B1510?style=for-the-badge&logo=github&logoColor=9BE28F)](https://github.com/SamRepository25/CodeForge)
+[![Releases](https://img.shields.io/badge/RELEASES-0B1510?style=for-the-badge&logo=git&logoColor=9BE28F)](https://github.com/SamRepository25/CodeForge/releases)
+
+[Overview](#overview) · [Features](#features) · [Technology Stack](#technology-stack) · [Getting Started](#getting-started) · [Security](#security)
+
+</div>
 
 ---
 
-## Overview
+CodeForgeDev is a personal developer portfolio and technical knowledge platform built to present projects, share technical writing, and document a hands-on journey through software development, cybersecurity, and systems.
+
+---
+
+## ◈ Overview
 
 CodeForgeDev brings a developer portfolio, project showcase, technical blog, and private administration area together in one full-stack application.
 
 The platform is designed around practical engineering: building useful software, documenting what is learned, and treating security, accessibility, and maintainability as part of the development process.
 
-## Features
+## ◈ Features
 
-### Public website
+### ▸ Public website
 - Responsive portfolio and personal profile pages.
 - Project showcase with project details and external resources.
 - Technical blog with article pages, categories, tags, and search.
@@ -25,14 +40,14 @@ The platform is designed around practical engineering: building useful software,
 - Search-engine foundations, including metadata, sitemap, and robots configuration.
 - Consistent visual design across desktop and mobile layouts.
 
-### Administration
+### ▸ Administration
 - Protected administration area backed by Supabase Authentication.
 - Multi-factor authentication support.
 - Administrative tools for managing blog content and reviewing contact messages.
 - Account and session-related controls.
 - Dashboard data refresh with loading and feedback states.
 
-### Security and reliability
+### ▸ Security and reliability
 - Supabase-backed authentication and PostgreSQL data storage.
 - Database Row Level Security (RLS) for access control.
 - Server-side handling for privileged operations and sensitive credentials.
@@ -44,7 +59,7 @@ The platform is designed around practical engineering: building useful software,
 
 ---
 
-## Technology Stack
+## ◈ Technology Stack
 
 | Area | Technologies |
 |---|---|
@@ -65,11 +80,14 @@ The platform is designed around practical engineering: building useful software,
 
 ---
 
-## Architecture
+## ◈ Architecture
 
 At a high level, CodeForgeDev separates the public website from protected administrative functionality. Supabase provides authentication and database services, while trusted server-side code handles operations that must not run with public browser credentials.
 
 ```text
+                    ┌─────────────────┐
+                    │   CODEFORGEDEV  │
+                    └─────────────────┘
                          CodeForgeDev
                             |
              +--------------+--------------+
@@ -93,9 +111,9 @@ At a high level, CodeForgeDev separates the public website from protected admini
 
 ---
 
-## Getting Started
+## ◈ Getting Started
 
-### Prerequisites
+### ▸ Prerequisites
 
 - Node.js (use a current supported LTS release).
 - npm.
@@ -138,7 +156,7 @@ Vite will print the local development URL in the terminal.
 
 ---
 
-## Environment Variables
+## ◈ Environment Variables
 
 The repository includes [`.env.example`](./.env.example) as the reference for the current configuration.
 
@@ -165,7 +183,7 @@ Some integrations are optional, but production behavior may depend on their conf
 
 ---
 
-## Development Commands
+## ◈ Development Commands
 
 | Command | Description |
 |---|---|
@@ -179,7 +197,7 @@ Some integrations are optional, but production behavior may depend on their conf
 
 ---
 
-## Database and Migrations
+## ◈ Database and Migrations
 
 Supabase configuration and database migrations are maintained in the `supabase/` directory.
 
@@ -192,7 +210,7 @@ Refer to the repository's migration documentation, [`MIGRATION.md`](./MIGRATION.
 
 ---
 
-## Deployment
+## ◈ Deployment
 
 CodeForgeDev is hosted on **Vercel** and connected to its GitHub repository.
 
@@ -207,7 +225,7 @@ Before deploying changes:
 
 ---
 
-## Security
+## ◈ Security
 
 Security is part of the platform's development and maintenance process.
 
@@ -223,7 +241,7 @@ If you discover a security issue, please do not publish credentials or exploit d
 
 ---
 
-## Roadmap
+## ◈ Roadmap
 
 CodeForgeDev is an actively maintained personal project. Future work may include:
 
@@ -237,7 +255,7 @@ The roadmap is subject to change as the project evolves.
 
 ---
 
-## Contributing and Feedback
+## ◈ Contributing and Feedback
 
 CodeForgeDev is primarily a personal project, but constructive feedback and bug reports are welcome.
 
@@ -250,19 +268,19 @@ Never include passwords, access tokens, API keys, or other secrets in issues or 
 
 ---
 
-## Releases
+## ◈ Releases
 
 See the **[GitHub Releases](https://github.com/SamRepository25/CodeForge/releases)** page for published versions and release notes.
 
 ---
 
-## License
+## ◈ License
 
 CodeForgeDev is distributed under a **Proprietary License**. See [`LICENSE`](./LICENSE) for the applicable terms.
 
 ---
 
-## Author
+## ◈ Author
 
 **B SIMAK AHMED**
 
@@ -273,4 +291,13 @@ Computer Science & Engineering student interested in cybersecurity, systems, clo
 
 ---
 
-<p align="center"><strong>CodeForgeDev — Forge Ideas into Reality. 🚀</strong></p>
+<div align="center">
+
+---
+
+**CODEFORGEDEV**  
+<sub>Forge Ideas into Reality.</sub>
+
+[Visit the website ↗](https://codeforgedev.vercel.app)
+
+</div>
