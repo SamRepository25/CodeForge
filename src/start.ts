@@ -32,7 +32,7 @@ const maintenanceMiddleware = createMiddleware().server(async ({ next, request }
     if (data?.value === "true") {
       // Let the router resolve unknown paths first so genuine 404 pages remain visible.
       const response = await next();
-      if (response.status === 404) return response;
+      if (response.response.status === 404) return response;
 
       return new Response(renderMaintenancePage({ requestId: randomUUID(), errorCode: "CFD-SERVICE-503" }), {
         status: 503,
