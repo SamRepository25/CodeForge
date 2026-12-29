@@ -1,21 +1,19 @@
-import { createFileRoute, Link, redirect } from "@tanstack/react-router";
-import type { ReactNode } from "react";
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import {
-  Activity, AlertCircle, AlertTriangle, ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight,
-  Clock3, Copy, Filter, Layers3, RefreshCw, Search, ShieldCheck, Signal, TerminalSquare, X,
-} from "lucide-react";
-import { getErrorMonitoringData } from "@/lib/error-diagnostics.functions";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Activity, AlertTriangle, ArrowLeft, Bug, CalendarClock, ChevronLeft, ChevronRight, CircleAlert, Copy, Database, Search, ShieldCheck, Siren, X } from "lucide-react";
+import { SiteLayout } from "@/components/SiteLayout";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/use-auth";
+import { getErrorMonitoringData } from "@/lib/error-diagnostics.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/_authenticated/admin/diagnostics")({
   ssr: false,
   beforeLoad: async () => {
-    const { data: userData, error } = await supabase.auth.getUser();
-    if (error || !userData.user) throw redirect({ to: "/auth" });
-    const { data: roles, error: roleError } = await supabase.from("user_roles").select("role").eq("user_id", userData.user.id);
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) throw redirect({ to: "/auth" });
+    const { data: roles, error: roleError } = await supabase.from("user_roles").select("role").eq("user_id", data.user.id);
     if (roleError || !(roles ?? []).some((role) => role.role === "admin")) throw redirect({ to: "/admin" });
     const { data: aal, error: aalError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     if (aalError || aal?.currentLevel !== "aal2") throw redirect({ to: "/mfa-verify" });
@@ -29,147 +27,122 @@ type Incident = {
   source: string; severity: string; summary: string; diagnostic_details: Record<string, unknown>;
   deployment_id: string | null; created_at: string;
 };
-type Payload = { incidents: Incident[]; total: number; page: number; pageSize: number; metrics: { critical: number | null; errors: number | null; last24h: number | null } };
+type MonitoringResult = { incidents: Incident[]; total: number; page: number; pageSize: number; metrics: { critical: number | null; errors: number | null; last24h: number | null } };
+
+const severityStyle: Record<string, string> = {
+  critical: "border-red-400/30 bg-red-400/10 text-red-300",
+  error: "border-orange-400/30 bg-orange-400/10 text-orange-300",
+  warning: "border-amber-400/30 bg-amber-400/10 text-amber-300",
+  info: "border-sky-400/30 bg-sky-400/10 text-sky-300",
+};
 
 function ObservabilityCenter() {
-  const [rows, setRows] = useState<Incident[]>([]);
-  const [total, setTotal] = useState(0);
-  const [metrics, setMetrics] = useState<Payload["metrics"]>({ critical: null, errors: null, last24h: null });
-  const [page, setPage] = useState(1);
+  const { user, loading } = useAuth();
+  const [data, setData] = useState<MonitoringResult | null>(null);
+  const [selected, setSelected] = useState<Incident | null>(null);
   const [search, setSearch] = useState("");
-  const [appliedSearch, setAppliedSearch] = useState("");
   const [severity, setSeverity] = useState("all");
   const [source, setSource] = useState("all");
-  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [selected, setSelected] = useState<Incident | null>(null);
-  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
-  const pageSize = 25;
 
-  const load = useCallback(async (nextPage = page) => {
-    setLoading(true); setError("");
+  const load = useCallback(async () => {
+    setBusy(true); setError("");
     try {
-      const { data } = await supabase.auth.getSession();
-      const token = data.session?.access_token;
-      if (!token) throw new Error("Your administrator session has expired. Sign in again.");
-      const result = await getErrorMonitoringData({ data: {
-        accessToken: token, page: nextPage, pageSize, search: appliedSearch, severity, source,
-      } }) as Payload;
-      setRows(result.incidents); setTotal(result.total); setMetrics(result.metrics); setLastUpdated(new Date());
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) throw new Error("Administrator session unavailable. Sign in again.");
+      const result = await getErrorMonitoringData({ data: { accessToken: token, page, pageSize: 25, search, severity, source, since: "" } }) as MonitoringResult;
+      setData(result);
+      if (selected) setSelected(result.incidents.find((item) => item.request_id === selected.request_id) ?? selected);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to load monitoring data.");
-    } finally { setLoading(false); }
-  }, [page, appliedSearch, severity, source]);
+    } finally { setBusy(false); }
+  }, [page, search, severity, source]);
 
-  useEffect(() => { void load(page); }, [load, page]);
+  useEffect(() => { void load(); }, [load]);
 
-  const submitSearch = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault(); setPage(1); setAppliedSearch(search.trim());
-  };
-  const pages = Math.max(1, Math.ceil(total / pageSize));
   const codeGroups = useMemo(() => {
-    const groups = new Map<string, number>();
-    rows.forEach((row) => groups.set(row.error_code, (groups.get(row.error_code) ?? 0) + 1));
-    return [...groups.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
-  }, [rows]);
+    const groups = new Map<string, { count: number; severity: string; latest: string }>();
+    for (const item of data?.incidents ?? []) {
+      const current = groups.get(item.error_code);
+      groups.set(item.error_code, { count: (current?.count ?? 0) + 1, severity: item.severity, latest: current?.latest && current.latest > item.created_at ? current.latest : item.created_at });
+    }
+    return [...groups.entries()].sort((a, b) => b[1].count - a[1].count);
+  }, [data?.incidents]);
 
-  return <div className="min-h-screen bg-[#080d0b] text-[#e7f0e9]">
-    <header className="sticky top-0 z-30 border-b border-emerald-100/10 bg-[#080d0b]/90 backdrop-blur-xl">
-      <div className="mx-auto flex min-h-16 max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-6">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-emerald-300/20 bg-emerald-300/10 text-emerald-300"><Activity className="h-5 w-5"/></div>
-          <div className="min-w-0"><p className="truncate text-sm font-semibold tracking-wide">CodeForgeDev <span className="text-emerald-300">Observability</span></p><p className="text-[10px] uppercase tracking-[.2em] text-emerald-100/40">Private system console</p></div>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <span className="hidden items-center gap-1.5 text-xs text-emerald-200/60 sm:inline-flex"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400"/> Admin secured</span>
-          <Button size="sm" variant="outline" className="border-emerald-100/15 bg-white/[.03] text-emerald-50 hover:bg-white/[.08]" onClick={() => void load(page)} disabled={loading}><RefreshCw className={`mr-1.5 h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`}/>Refresh</Button>
-          <Link to="/admin" className="hidden text-xs text-emerald-100/60 hover:text-emerald-200 sm:inline-flex">Control Center ↗</Link>
-        </div>
-      </div>
-    </header>
-    <div className="mx-auto grid max-w-[1600px] lg:grid-cols-[230px_minmax(0,1fr)]">
-      <aside className="hidden min-h-[calc(100vh-64px)] border-r border-emerald-100/10 px-4 py-7 lg:block">
-        <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[.2em] text-emerald-100/35">Monitor</p>
-        <div className="space-y-1">
-          <a href="#overview" className="flex items-center gap-3 rounded-xl bg-emerald-300/10 px-3 py-2.5 text-sm text-emerald-200"><Activity className="h-4 w-4"/>Overview</a>
-          <a href="#incidents" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-emerald-100/55 hover:bg-white/5 hover:text-white"><AlertCircle className="h-4 w-4"/>Incident explorer</a>
-          <a href="#error-codes" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-emerald-100/55 hover:bg-white/5 hover:text-white"><Layers3 className="h-4 w-4"/>Error catalogue</a>
-        </div>
-        <div className="mt-10 rounded-xl border border-emerald-100/10 bg-white/[.025] p-3">
-          <div className="flex items-center gap-2 text-xs font-medium text-emerald-100/70"><ShieldCheck className="h-4 w-4 text-emerald-300"/>Private diagnostics</div>
-          <p className="mt-2 text-[11px] leading-5 text-emerald-100/40">Incident details and technical traces are visible only to authorized administrators.</p>
-        </div>
-      </aside>
-      <main className="min-w-0 px-4 py-7 sm:px-6 lg:px-8 lg:py-9">
-        <div className="mb-7 flex flex-wrap items-end justify-between gap-3" id="overview">
-          <div><Link to="/admin" className="mb-3 inline-flex items-center gap-1.5 text-xs text-emerald-100/45 hover:text-emerald-200 lg:hidden"><ArrowLeft className="h-3.5 w-3.5"/>Back to Admin</Link>
-            <p className="font-mono text-[10px] uppercase tracking-[.22em] text-emerald-300">System observability / production</p>
-            <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">Error monitoring</h1>
-            <p className="mt-2 max-w-2xl text-sm text-emerald-100/45">A centralized view of recorded application incidents, request references and deployment context.</p>
+  if (loading || !user) return <SiteLayout><main className="mx-auto flex min-h-[55vh] items-center justify-center px-5">Verifying private monitoring access…</main></SiteLayout>;
+
+  return <SiteLayout showChrome={false}>
+    <main className="min-h-screen bg-[#080d0b] text-slate-100">
+      <header className="sticky top-0 z-30 border-b border-emerald-300/10 bg-[#0a110e]/95 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-emerald-300/20 bg-emerald-300/10 text-emerald-300"><Activity className="h-5 w-5"/></div>
+            <div className="min-w-0"><p className="truncate font-display text-base font-semibold sm:text-lg">CodeForgeDev <span className="text-emerald-300">Observability</span></p><p className="text-[10px] uppercase tracking-[.18em] text-slate-500">Private system console</p></div>
           </div>
-          <div className="text-right text-[11px] text-emerald-100/35">{lastUpdated ? `Updated ${lastUpdated.toLocaleTimeString()}` : "Waiting for data"}</div>
+          <div className="flex shrink-0 items-center gap-2"><span className="hidden items-center gap-1.5 rounded-full border border-emerald-300/20 px-3 py-1.5 text-[11px] text-emerald-300 sm:inline-flex"><span className="h-1.5 w-1.5 rounded-full bg-emerald-300"/> Admin secured</span><Button asChild variant="outline" size="sm" className="border-white/10 bg-white/5 text-slate-200 hover:bg-white/10"><a href="/admin"><ArrowLeft className="mr-1.5 h-4 w-4"/>Admin</a></Button></div>
+        </div>
+      </header>
+
+      <div className="mx-auto max-w-[1600px] px-4 py-7 sm:px-6 lg:py-9">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+          <div><p className="font-mono text-[10px] uppercase tracking-[.24em] text-emerald-300">System observability / Error intelligence</p><h1 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">Error monitoring</h1><p className="mt-2 max-w-2xl text-sm text-slate-400">Investigate application incidents, correlate request references and inspect private diagnostic evidence.</p></div>
+          <Button onClick={() => void load()} disabled={busy} variant="outline" className="border-white/10 bg-white/5 text-slate-200 hover:bg-white/10"><Activity className={`mr-2 h-4 w-4 ${busy ? "animate-pulse" : ""}`}/>{busy ? "Refreshing…" : "Refresh data"}</Button>
         </div>
 
-        {error && <div role="alert" className="mb-5 flex items-start gap-3 rounded-xl border border-red-400/20 bg-red-400/[.07] p-4 text-sm text-red-200"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0"/>{error}</div>}
+        {error && <div role="alert" className="mb-5 flex items-start gap-3 rounded-xl border border-red-400/25 bg-red-400/10 p-4 text-sm text-red-200"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0"/>{error}</div>}
 
-        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <Metric icon={<Layers3/>} label="Recorded incidents" value={total.toLocaleString()} note="Matching current filters"/>
-          <Metric icon={<AlertTriangle/>} label="Critical incidents" value={metrics.critical?.toLocaleString() ?? "—"} note="All recorded critical events" tone="red"/>
-          <Metric icon={<AlertCircle/>} label="Error incidents" value={metrics.errors?.toLocaleString() ?? "—"} note="All recorded error events" tone="amber"/>
-          <Metric icon={<Clock3/>} label="Last 24 hours" value={metrics.last24h?.toLocaleString() ?? "—"} note="Recorded in the past 24 hours" tone="blue"/>
+        <section aria-label="Incident metrics" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <Metric icon={<Database className="h-4 w-4"/>} label="Recorded incidents" value={data?.total ?? "—"} hint="All stored incident records"/>
+          <Metric icon={<Siren className="h-4 w-4"/>} label="Critical incidents" value={data?.metrics.critical ?? "—"} hint="Severity marked critical" danger/>
+          <Metric icon={<CircleAlert className="h-4 w-4"/>} label="Errors" value={data?.metrics.errors ?? "—"} hint="Severity marked error"/>
+          <Metric icon={<CalendarClock className="h-4 w-4"/>} label="Last 24 hours" value={data?.metrics.last24h ?? "—"} hint="Recently recorded incidents"/>
         </section>
 
-        <section className="mt-8 grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(260px,.7fr)]">
-          <div className="rounded-2xl border border-emerald-100/10 bg-[#0d1511] p-4 sm:p-5">
-            <div className="flex items-center justify-between gap-3"><div><h2 className="text-sm font-semibold">Incident activity</h2><p className="mt-1 text-xs text-emerald-100/40">Latest recorded incidents on this page</p></div><Signal className="h-4 w-4 text-emerald-300/70"/></div>
-            <div className="mt-5 flex h-24 items-end gap-1.5">
-              {Array.from({length: 24}, (_, i) => {
-                const count = rows.filter((row) => Date.now() - new Date(row.created_at).getTime() <= (24-i)*60*60*1000 && Date.now() - new Date(row.created_at).getTime() > (23-i)*60*60*1000).length;
-                const max = Math.max(1, ...rows.map(() => 1), count);
-                return <div key={i} title={`${count} incidents`} className="min-w-0 flex-1 rounded-t bg-emerald-300/60" style={{height: `${Math.max(5, count / max * 100)}%`}}/>;
-              })}
+        <div className="mt-7 grid gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(280px,.75fr)]">
+          <section className="min-w-0 rounded-2xl border border-white/10 bg-[#0d1511]">
+            <div className="border-b border-white/10 p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-display text-lg font-semibold">Incident explorer</h2><p className="mt-1 text-xs text-slate-500">Search Request IDs, Error Codes, routes and summaries.</p></div><span className="text-xs text-slate-500">{data?.total ?? 0} total records</span></div>
+              <div className="mt-4 grid gap-2 sm:grid-cols-[minmax(0,1fr)_145px_145px]">
+                <div className="relative"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"/><Input value={search} onChange={(e) => {setSearch(e.target.value);setPage(1);}} placeholder="Search incident, request ID, code…" className="border-white/10 bg-black/20 pl-9 text-slate-100 placeholder:text-slate-600"/></div>
+                <select aria-label="Filter by severity" value={severity} onChange={(e) => {setSeverity(e.target.value);setPage(1);}} className="h-10 rounded-md border border-white/10 bg-[#111c16] px-3 text-sm text-slate-200"><option value="all">All severities</option><option value="critical">Critical</option><option value="error">Error</option><option value="warning">Warning</option><option value="info">Info</option></select>
+                <select aria-label="Filter by source" value={source} onChange={(e) => {setSource(e.target.value);setPage(1);}} className="h-10 rounded-md border border-white/10 bg-[#111c16] px-3 text-sm text-slate-200"><option value="all">All sources</option><option value="server">Server</option><option value="client">Client</option><option value="router">Router</option><option value="api">API</option><option value="database">Database</option><option value="auth">Auth</option><option value="platform">Platform</option></select>
+              </div>
             </div>
-            <div className="mt-2 flex justify-between text-[10px] text-emerald-100/30"><span>24h ago</span><span>Now</span></div>
-          </div>
-          <div id="error-codes" className="rounded-2xl border border-emerald-100/10 bg-[#0d1511] p-4 sm:p-5">
-            <h2 className="text-sm font-semibold">Frequent error codes</h2><p className="mt-1 text-xs text-emerald-100/40">Occurrences on the current page</p>
-            <div className="mt-4 space-y-3">{codeGroups.length ? codeGroups.map(([code, count]) => <div key={code}><div className="flex justify-between gap-2 text-xs"><span className="truncate font-mono text-emerald-200">{code}</span><span className="text-emerald-100/50">{count}</span></div><div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[.06]"><div className="h-full rounded-full bg-emerald-300/70" style={{width:`${count / Math.max(1,...codeGroups.map((item)=>item[1]))*100}%`}}/></div></div>) : <p className="py-5 text-xs text-emerald-100/35">No incidents in this page.</p>}</div>
-          </div>
-        </section>
+            <div className="divide-y divide-white/[0.06]">
+              {busy && !data && <div className="p-8 text-center text-sm text-slate-500">Loading incidents…</div>}
+              {!busy && data?.incidents.length === 0 && <div className="p-10 text-center"><Bug className="mx-auto h-8 w-8 text-slate-600"/><p className="mt-3 text-sm font-medium text-slate-300">No incidents found</p><p className="mt-1 text-xs text-slate-500">No stored records match these filters.</p></div>}
+              {data?.incidents.map((incident) => <button key={incident.request_id} onClick={() => setSelected(incident)} className={`block w-full min-w-0 p-4 text-left transition hover:bg-white/[0.035] ${selected?.request_id === incident.request_id ? "bg-emerald-300/[0.06]" : ""}`}>
+                <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-mono text-xs font-semibold text-emerald-300">{incident.error_code}</span><span className={`rounded-full border px-2.5 py-1 text-[10px] uppercase tracking-wider ${severityStyle[incident.severity] ?? severityStyle.error}`}>{incident.severity}</span></div>
+                <p className="mt-2 break-words text-sm font-medium text-slate-200">{incident.summary}</p>
+                <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-slate-500"><span>{incident.http_status}</span><span className="max-w-full break-all font-mono">{incident.method} {incident.route}</span><span>{incident.source}</span><time>{new Date(incident.created_at).toLocaleString()}</time></div>
+                <p className="mt-2 break-all font-mono text-[10px] text-slate-600">{incident.request_id}</p>
+              </button>)}
+            </div>
+            <div className="flex items-center justify-between border-t border-white/10 px-4 py-3"><span className="text-xs text-slate-500">Page {page} · 25 per page</span><div className="flex gap-2"><Button size="sm" variant="outline" disabled={page <= 1 || busy} onClick={() => setPage((p) => Math.max(1,p-1))} className="border-white/10 bg-white/5 text-slate-200"><ChevronLeft className="h-4 w-4"/>Previous</Button><Button size="sm" variant="outline" disabled={!data || page * data.pageSize >= data.total || busy} onClick={() => setPage((p) => p+1)} className="border-white/10 bg-white/5 text-slate-200">Next<ChevronRight className="h-4 w-4"/></Button></div></div>
+          </section>
 
-        <section id="incidents" className="mt-8 overflow-hidden rounded-2xl border border-emerald-100/10 bg-[#0d1511]">
-          <div className="border-b border-emerald-100/10 p-4 sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-base font-semibold">Incident explorer</h2><p className="mt-1 text-xs text-emerald-100/40">Search by Request ID, Error Code, route or summary.</p></div><span className="rounded-full border border-emerald-100/10 px-2.5 py-1 text-[10px] text-emerald-100/45">{total.toLocaleString()} records</span></div>
-            <form onSubmit={submitSearch} className="mt-4 grid gap-2 md:grid-cols-[minmax(0,1fr)_150px_150px_auto]">
-              <div className="relative"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-100/35"/><Input value={search} onChange={(event)=>setSearch(event.target.value)} placeholder="Request ID, code, route…" className="border-emerald-100/10 bg-black/20 pl-9 text-emerald-50 placeholder:text-emerald-100/25"/></div>
-              <select value={severity} onChange={(event)=>{setSeverity(event.target.value);setPage(1);}} className="h-10 rounded-md border border-emerald-100/10 bg-[#101a14] px-3 text-xs text-emerald-50"><option value="all">All severities</option><option value="critical">Critical</option><option value="error">Error</option><option value="warning">Warning</option></select>
-              <select value={source} onChange={(event)=>{setSource(event.target.value);setPage(1);}} className="h-10 rounded-md border border-emerald-100/10 bg-[#101a14] px-3 text-xs text-emerald-50"><option value="all">All sources</option><option value="server">Server</option><option value="client">Client</option><option value="router">Router</option><option value="api">API</option><option value="database">Database</option><option value="auth">Auth</option><option value="platform">Platform</option></select>
-              <Button type="submit" className="bg-emerald-300 text-[#071009] hover:bg-emerald-200"><Filter className="mr-2 h-3.5 w-3.5"/>Apply</Button>
-            </form>
-          </div>
-          {loading ? <div className="flex min-h-40 items-center justify-center gap-2 text-sm text-emerald-100/45"><RefreshCw className="h-4 w-4 animate-spin"/>Loading incident records…</div> :
-          rows.length ? <div className="divide-y divide-emerald-100/[.07]">{rows.map((incident)=><button type="button" key={incident.request_id} onClick={()=>setSelected(incident)} className="grid w-full gap-3 px-4 py-4 text-left transition hover:bg-white/[.025] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-5">
-            <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="font-mono text-xs text-emerald-300">{incident.error_code}</span><Severity value={incident.severity}/><span className="text-[10px] text-emerald-100/35">{incident.http_status}</span></div><p className="mt-1 truncate text-sm font-medium text-emerald-50">{incident.summary}</p><p className="mt-1 truncate font-mono text-[10px] text-emerald-100/35">{incident.method} {incident.route} · {incident.source}</p></div>
-            <div className="flex items-center justify-between gap-3 sm:justify-end"><span className="text-[11px] text-emerald-100/40">{new Date(incident.created_at).toLocaleString()}</span><ChevronRight className="h-4 w-4 text-emerald-100/30"/></div>
-          </button>)}</div> : <div className="flex min-h-40 flex-col items-center justify-center px-4 text-center"><CheckCircle2 className="h-7 w-7 text-emerald-300/60"/><p className="mt-3 text-sm text-emerald-50/70">No matching incidents</p><p className="mt-1 text-xs text-emerald-100/35">There are no records for the current filters.</p></div>}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-emerald-100/10 px-4 py-3 sm:px-5"><span className="text-[11px] text-emerald-100/40">Page {page} of {pages} · {pageSize} per page</span><div className="flex gap-2"><Button size="sm" variant="outline" disabled={page<=1||loading} onClick={()=>setPage((p)=>Math.max(1,p-1))} className="border-emerald-100/10 text-emerald-100"><ChevronLeft className="mr-1 h-3.5 w-3.5"/>Previous</Button><Button size="sm" variant="outline" disabled={page>=pages||loading} onClick={()=>setPage((p)=>Math.min(pages,p+1))} className="border-emerald-100/10 text-emerald-100">Next<ChevronRight className="ml-1 h-3.5 w-3.5"/></Button></div></div>
-        </section>
-        <footer className="mt-7 flex flex-wrap items-center justify-between gap-2 text-[10px] text-emerald-100/25"><span>CodeForgeDev Observability · Restricted administrator access</span><span>Incident records reflect telemetry successfully persisted by the application.</span></footer>
-      </main>
-    </div>
-    {selected && <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm" role="presentation" onClick={()=>setSelected(null)}><section role="dialog" aria-modal="true" aria-label="Incident details" onClick={(event)=>event.stopPropagation()} className="h-full w-full max-w-2xl overflow-y-auto border-l border-emerald-100/10 bg-[#0b120e] p-5 shadow-2xl sm:p-7">
-      <div className="flex items-start justify-between gap-3"><div><p className="font-mono text-xs text-emerald-300">{selected.error_code}</p><h2 className="mt-2 text-xl font-semibold">Incident details</h2><p className="mt-1 text-xs text-emerald-100/40">{new Date(selected.created_at).toLocaleString()}</p></div><Button size="icon" variant="ghost" onClick={()=>setSelected(null)} aria-label="Close details"><X className="h-5 w-5"/></Button></div>
-      <div className="mt-6 grid grid-cols-2 gap-3"><Detail label="HTTP status" value={String(selected.http_status)}/><Detail label="Severity" value={selected.severity}/><Detail label="Source" value={selected.source}/><Detail label="Method" value={selected.method}/><Detail label="Route" value={selected.route}/><Detail label="Deployment" value={selected.deployment_id ?? "Not recorded"}/></div>
-      <div className="mt-4 rounded-xl border border-emerald-100/10 bg-white/[.025] p-4"><p className="text-[10px] uppercase tracking-widest text-emerald-100/35">Request ID</p><div className="mt-2 flex items-start justify-between gap-2"><code className="break-all text-xs text-emerald-200">{selected.request_id}</code><button onClick={()=>void navigator.clipboard.writeText(selected.request_id)} aria-label="Copy Request ID" className="shrink-0 text-emerald-300"><Copy className="h-4 w-4"/></button></div></div>
-      <div className="mt-4 rounded-xl border border-emerald-100/10 bg-white/[.025] p-4"><p className="text-[10px] uppercase tracking-widest text-emerald-100/35">Incident summary</p><p className="mt-2 text-sm">{selected.summary}</p></div>
-      <div className="mt-4"><div className="mb-2 flex items-center gap-2 text-xs font-semibold text-emerald-100/65"><TerminalSquare className="h-4 w-4 text-emerald-300"/>Private diagnostic payload</div><pre className="max-h-[55vh] overflow-auto whitespace-pre-wrap break-words rounded-xl border border-emerald-100/10 bg-black/30 p-4 text-[11px] leading-5 text-emerald-100/70">{JSON.stringify(selected.diagnostic_details,null,2)}</pre></div>
-    </section></div>}
-  </div>;
+          <aside className="min-w-0 space-y-5">
+            <section className="rounded-2xl border border-white/10 bg-[#0d1511] p-4 sm:p-5"><div className="flex items-center justify-between"><div><h2 className="font-display text-base font-semibold">Error code catalogue</h2><p className="mt-1 text-xs text-slate-500">Codes present on this page of results</p></div><Bug className="h-4 w-4 text-emerald-300"/></div>
+              {codeGroups.length ? <div className="mt-4 space-y-3">{codeGroups.map(([code,info]) => <button key={code} onClick={() => {setSearch(code);setPage(1);}} className="flex w-full items-center justify-between gap-3 text-left"><span className="min-w-0 break-all font-mono text-xs text-slate-300">{code}</span><span className="shrink-0 rounded-md bg-white/[0.06] px-2 py-1 text-xs text-slate-400">{info.count}</span></button>)}</div> : <p className="mt-4 text-sm text-slate-500">No recorded error codes in the current results.</p>}
+            </section>
+            <section className="rounded-2xl border border-emerald-300/15 bg-gradient-to-br from-emerald-300/[0.08] to-transparent p-4 sm:p-5"><ShieldCheck className="h-5 w-5 text-emerald-300"/><h2 className="mt-3 font-semibold">Private diagnostics</h2><p className="mt-1 text-xs leading-5 text-slate-400">Stack traces, technical payloads and request context are available only to verified administrators. Never expose these details on public error pages.</p></section>
+          </aside>
+        </div>
+
+        {selected && <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm" onClick={() => setSelected(null)}><section role="dialog" aria-modal="true" aria-label="Incident details" onClick={(e) => e.stopPropagation()} className="h-full w-full max-w-2xl overflow-y-auto border-l border-white/10 bg-[#0a110e] shadow-2xl">
+          <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-[#0a110e]/95 px-5 py-4 backdrop-blur"><div><p className="text-[10px] uppercase tracking-[.2em] text-emerald-300">Incident investigation</p><h2 className="mt-1 font-display text-lg font-semibold">Full incident details</h2></div><Button size="icon" variant="ghost" onClick={() => setSelected(null)} aria-label="Close details"><X className="h-5 w-5"/></Button></div>
+          <div className="space-y-5 p-5 sm:p-6"><div><span className={`rounded-full border px-3 py-1 text-xs uppercase ${severityStyle[selected.severity] ?? severityStyle.error}`}>{selected.severity}</span><h3 className="mt-4 break-words font-display text-2xl font-bold">{selected.summary}</h3><p className="mt-2 font-mono text-sm text-emerald-300">{selected.error_code}</p></div>
+            <dl className="grid gap-3 sm:grid-cols-2">{[["Request ID",selected.request_id],["HTTP status",String(selected.http_status)],["Route",selected.route],["Method",selected.method],["Source",selected.source],["Timestamp",new Date(selected.created_at).toLocaleString()],["Deployment",selected.deployment_id ?? "Not recorded"]].map(([label,value]) => <div key={label} className="min-w-0 rounded-xl border border-white/10 bg-white/[0.025] p-3"><dt className="text-[10px] uppercase tracking-wider text-slate-500">{label}</dt><dd className="mt-1 break-all text-xs text-slate-200">{value}</dd></div>)}</dl>
+            <div className="rounded-xl border border-white/10"><div className="border-b border-white/10 px-4 py-3 text-sm font-semibold">Private technical evidence</div><pre className="max-h-[55vh] overflow-auto whitespace-pre-wrap break-words p-4 text-xs leading-5 text-slate-300">{JSON.stringify(selected.diagnostic_details, null, 2)}</pre></div>
+          </div></section></div>}
+      </div>
+    </main>
+  </SiteLayout>;
 }
 
-function Metric({icon,label,value,note,tone="green"}:{icon:ReactNode;label:string;value:string;note:string;tone?:string}) {
-  const colors:Record<string,string>={green:"text-emerald-300",red:"text-red-300",amber:"text-amber-300",blue:"text-sky-300"};
-  return <div className="rounded-2xl border border-emerald-100/10 bg-[#0d1511] p-4"><div className="flex items-center justify-between"><span className="text-xs text-emerald-100/50">{label}</span><span className={`h-4 w-4 ${colors[tone]}`}>{icon}</span></div><p className="mt-3 font-display text-3xl font-semibold">{value}</p><p className="mt-1 text-[10px] text-emerald-100/30">{note}</p></div>;
+function Metric({ icon, label, value, hint, danger = false }: { icon: React.ReactNode; label: string; value: number | string; hint: string; danger?: boolean }) {
+  return <article className="min-w-0 rounded-2xl border border-white/10 bg-[#0d1511] p-4 sm:p-5"><div className="flex items-center justify-between gap-2"><span className="text-xs text-slate-400">{label}</span><span className={danger ? "text-red-300" : "text-emerald-300"}>{icon}</span></div><p className={`mt-3 font-display text-3xl font-bold ${danger ? "text-red-300" : "text-slate-100"}`}>{value}</p><p className="mt-1 text-[11px] text-slate-600">{hint}</p></article>;
 }
-function Severity({value}:{value:string}) { const color=value==="critical"?"border-red-300/20 bg-red-300/10 text-red-200":value==="warning"?"border-amber-300/20 bg-amber-300/10 text-amber-200":"border-orange-300/20 bg-orange-300/10 text-orange-200"; return <span className={`rounded-full border px-2 py-0.5 text-[9px] uppercase tracking-wider ${color}`}>{value}</span>; }
-function Detail({label,value}:{label:string;value:string}) { return <div className="min-w-0 rounded-xl border border-emerald-100/10 bg-white/[.025] p-3"><p className="text-[9px] uppercase tracking-widest text-emerald-100/35">{label}</p><p className="mt-1 break-all text-xs text-emerald-50/80">{value}</p></div>; }
