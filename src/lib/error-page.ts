@@ -296,6 +296,27 @@ export function renderMaintenancePage({ requestId, errorCode }: { requestId: str
       }
       .working-title { color: #e9eee7; font-size: 12px; font-weight: 650; }
       .working-note { margin-top: 2px; color: #9aa69a; font-size: 11px; }
+      .status-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        margin-top: 30px;
+        padding: 11px 17px;
+        border: 1px solid rgba(117,237,112,.48);
+        border-radius: 10px;
+        background: rgba(96,255,95,.13);
+        color: #d5f4cc;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: border-color .2s ease, background .2s ease, transform .2s ease;
+      }
+      .status-link:hover {
+        border-color: rgba(117,237,112,.75);
+        background: rgba(96,255,95,.19);
+        transform: translateY(-1px);
+      }
       .home-link {
         display: inline-flex;
         align-items: center;
@@ -337,7 +358,7 @@ export function renderMaintenancePage({ requestId, errorCode }: { requestId: str
       }
       @media (prefers-reduced-motion: reduce) {
         .brand-mark::before, .status-dot { animation: none; }
-        .home-link { transition: none; }
+.status-link, .home-link { transition: none; }
       }
     </style>
   </head>
@@ -358,6 +379,7 @@ export function renderMaintenancePage({ requestId, errorCode }: { requestId: str
         <div class="working-icon" aria-hidden="true">↻</div>
         <div><div class="working-title">A little maintenance, a better experience</div><div class="working-note">Your work and data remain safe.</div></div>
       </div>
+      <a class="status-link" href="/status">View status page <span aria-hidden="true">↗</span></a>
       <footer>CodeForge · Cloud · Systems · Security</footer>
     </main>
   </body>
