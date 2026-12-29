@@ -67,7 +67,7 @@ The platform is designed around practical engineering: building useful software,
 
 ## Architecture
 
-At a high level, CodeForge separates the public website from protected administrative functionality. Supabase provides authentication and database services, while trusted server-side code handles operations that must not run with public browser credentials.
+At a high level, CodeForgeDev separates the public website from protected administrative functionality. Supabase provides authentication and database services, while trusted server-side code handles operations that must not run with public browser credentials.
 
 ```text
                          CodeForgeDev
