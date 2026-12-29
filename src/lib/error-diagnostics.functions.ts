@@ -238,7 +238,7 @@ export const getErrorMonitoringData = createServerFn({ method: "POST" })
     const total = Number(range.split("/")[1] ?? 0) || 0;
 
     const count = async (filter?: string) => {
-      const countParams = new URLSearchParams({ select: "id", limit: "1" });
+      const countParams = new URLSearchParams({ select: "request_id", limit: "1" });
       if (filter) {
         const [column, operator, value] = filter.split("|");
         countParams.set(column, `${operator}.${value}`);
