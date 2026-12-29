@@ -225,7 +225,13 @@ export const getErrorMonitoringData = createServerFn({ method: "POST" })
     });
     if (data.search) {
       const safe = data.search.replace(/[,*()]/g, " ").slice(0, 120);
-      params.set("or", `(request_id.ilike.*${safe}*,error_code.ilike.*${safe}*,route.ilike.*${safe}*,summary.ilike.*${safe}*)`);
+      // request_id is UUID: PostgreSQL does not support ILIKE directly on uuid.
+      // Match valid UUID searches exactly and keep text search on text columns.
+      if (UUID_PATTERN.test(safe)) {
+        params.set("request_id", `eq.${safe}`);
+      } else {
+        params.set("or", `(error_code.ilike.*${safe}*,route.ilike.*${safe}*,summary.ilike.*${safe}*)`);
+      }
     }
     if (data.severity && data.severity !== "all") params.set("severity", `eq.${data.severity}`);
     if (data.source && data.source !== "all") params.set("source", `eq.${data.source}`);
