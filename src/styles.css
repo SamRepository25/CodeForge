@@ -829,7 +829,7 @@ h1, h2, h3, h4 {
   .dashboard-profile-form .mt-5.grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .dashboard-profile-form .md\\:col-span-2 {
+  .dashboard-profile-form .md\:col-span-2 {
     grid-column: auto;
   }
   .dashboard-profile-form .mt-5.flex {
