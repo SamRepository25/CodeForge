@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -116,6 +116,7 @@ const navGroups: readonly AdminNavGroup[] = [
 const navItems: AdminNavItem[] = navGroups.flatMap((group) => group.items);
 
 function Admin() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const { user, loading: authLoading } = useAuth();
   const access = useQuery({
     queryKey: ["admin-access", user?.id ?? "anonymous"],
@@ -196,7 +197,7 @@ function Admin() {
     </section></SiteLayout>;
   }
 
-  return <SiteLayout><section className="mx-auto max-w-[1500px] px-4 pt-6 pb-20 sm:px-6 lg:px-8 lg:pt-8">
+  return pathname === "/admin" ? <SiteLayout><section className="mx-auto max-w-[1500px] px-4 pt-6 pb-20 sm:px-6 lg:px-8 lg:pt-8">
     <div className="flex flex-wrap items-center justify-between gap-4"><Link to="/dashboard" className="inline-flex items-center gap-1 text-sm text-muted-foreground transition hover:text-foreground"><ArrowLeft className="h-4 w-4" /> Dashboard</Link><Button size="sm" variant="outline" className="rounded-xl" onClick={() => void refreshAll()} disabled={isRefreshing} aria-busy={isRefreshing}><RefreshCw className={`mr-1.5 h-4 w-4 transition-transform ${isRefreshing ? "animate-spin" : ""}`} />{isRefreshing ? "Refreshing…" : "Refresh"}</Button></div>
     <div className="mt-5 flex flex-wrap items-end justify-between gap-4"><div><div className="text-xs uppercase tracking-[0.18em] text-electric">Private administration</div><h1 className="mt-2 font-display text-3xl font-bold sm:text-4xl">CodeForge Control Center</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">Manage content, messages, portfolio data, security, media and operational checks from one admin surface.</p></div><Button asChild variant="outline" className="rounded-xl"><Link to="/admin/diagnostics"><Activity className="mr-2 h-4 w-4 text-electric"/>Error diagnostics</Link></Button></div>
     <div className="mt-6 grid grid-cols-2 gap-2 sm:mt-7 sm:gap-3 lg:grid-cols-4 xl:grid-cols-8">{[["Posts",stats.posts,"posts"],["Published",stats.published,"posts"],["Projects",stats.projects,"projects"],["Messages",stats.messages,"messages"],["Unread",stats.unread,"messages"],["Comments",stats.comments,"comments"],["Pending",stats.pendingComments,"comments"],["Views",stats.views,"overview"]].map(([label,value,target]) => <button key={String(label)} type="button" onClick={() => setTab(target as AdminTab)} className="glass min-w-0 rounded-xl p-3 text-left transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric sm:rounded-2xl sm:p-4"><div className="text-[11px] leading-4 text-muted-foreground sm:text-xs">{label}</div><div className="mt-1 font-display text-xl font-bold gradient-text sm:text-2xl">{value}</div></button>)}</div>
@@ -243,7 +244,7 @@ function Admin() {
         {tab === "devices" && <DevicesPanel />}
       </main>
     </div>
-  </section></SiteLayout>;
+  </section></SiteLayout> : <Outlet />;
 }
 
 function Overview({ stats, messages, posts, projects, onTab }: { stats: AdminStats; messages: ContactMessage[]; posts: Array<{ id: string; title: string; published: boolean; views: number; created_at: string }>; projects: Project[]; onTab: (tab: string) => void }) {
