@@ -10,7 +10,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { reportClientIncident } from "@/lib/error-diagnostics.functions";
+import { reportClientIncident, reportNotFoundIncident } from "@/lib/error-diagnostics.functions";
 import { Analytics } from "@vercel/analytics/react";
 import appCss from "../styles.css?url";
 import { AuthProvider } from "@/hooks/use-auth";
@@ -20,6 +20,12 @@ import { MaintenanceGate } from "@/components/MaintenanceGate";
 
 function NotFoundComponent() {
   const requestId = useRequestId();
+  useEffect(() => {
+    void reportNotFoundIncident({ data: {
+      requestId,
+      route: typeof window === "undefined" ? "/" : window.location.pathname,
+    }}).catch(() => undefined);
+  }, [requestId]);
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="glass max-w-md rounded-2xl p-10 text-center">
