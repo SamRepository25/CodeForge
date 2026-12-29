@@ -96,6 +96,8 @@ export function renderErrorPage({
 }
 
 export function renderMaintenancePage({ requestId, errorCode }: { requestId: string; errorCode: string }) {
+  const safeRequestId = requestId.replace(/[^a-zA-Z0-9-]/g, "").slice(0, 64);
+  const safeErrorCode = errorCode.replace(/[^a-zA-Z0-9-]/g, "").slice(0, 64);
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -271,6 +273,41 @@ export function renderMaintenancePage({ requestId, errorCode }: { requestId: str
         font-size: 15px;
         line-height: 1.85;
       }
+      .diagnostics {
+        display: grid;
+        width: min(100%, 460px);
+        gap: 14px;
+        margin: 28px auto 0;
+        padding: 16px 18px;
+        border: 1px solid rgba(190,214,184,.14);
+        border-radius: 12px;
+        background: rgba(255,255,255,.025);
+        text-align: left;
+      }
+      .diagnostic-item { min-width: 0; }
+      .diagnostic-label {
+        display: block;
+        margin: 0 0 6px;
+        color: #91a08f;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .14em;
+        line-height: 1.4;
+        text-transform: uppercase;
+      }
+      .diagnostic-value {
+        display: block;
+        margin: 0;
+        color: #dce8d8;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.6;
+        letter-spacing: .01em;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        font-variant-numeric: tabular-nums;
+      }
       .working {
         display: flex;
         width: fit-content;
@@ -372,8 +409,14 @@ export function renderMaintenancePage({ requestId, errorCode }: { requestId: str
       <h1>We’ll be <span>back shortly.</span></h1>
       <p class="message">We’re making a few improvements behind the scenes. CodeForge is temporarily unavailable while this work is underway. Please check back soon — thanks for your patience.</p>
       <section class="diagnostics" aria-label="Error reference">
-        <div><span>Error Code</span><strong>${errorCode}</strong></div>
-        <div><span>Request ID</span><strong>${requestId}</strong></div>
+        <div class="diagnostic-item">
+          <span class="diagnostic-label">Error Code</span>
+          <strong class="diagnostic-value">${safeErrorCode}</strong>
+        </div>
+        <div class="diagnostic-item">
+          <span class="diagnostic-label">Request ID</span>
+          <strong class="diagnostic-value">${safeRequestId}</strong>
+        </div>
       </section>
       <div class="working">
         <div class="working-icon" aria-hidden="true">↻</div>
