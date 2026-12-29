@@ -12,7 +12,7 @@
 [![Repository](https://img.shields.io/badge/GITHUB_REPOSITORY-0B1510?style=for-the-badge&logo=github&logoColor=9BE28F)](https://github.com/SamRepository25/CodeForge)
 [![Releases](https://img.shields.io/badge/RELEASES-0B1510?style=for-the-badge&logo=git&logoColor=9BE28F)](https://github.com/SamRepository25/CodeForge/releases)
 
-[Overview](#overview) · [Features](#features) · [Stack](#technology-stack) · [Getting Started](#getting-started) · [Security](#security)
+[Overview](#overview) · [Features](#features) · [Technology Stack](#technology-stack) · [Getting Started](#getting-started) · [Security](#security)
 
 </div>
 
