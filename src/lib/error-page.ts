@@ -2,10 +2,14 @@ function renderStatusPage({
   title,
   heading,
   message,
+  requestId,
+  errorCode,
 }: {
   title: string;
   heading: string;
   message: string;
+  requestId: string;
+  errorCode: string;
 }) {
   return `<!doctype html>
 <html lang="en">
@@ -30,6 +34,12 @@ function renderStatusPage({
       <div class="brand">CodeForge</div>
       <h1>${heading}</h1>
       <p>${message}</p>
+      <section aria-label="Error reference" style="margin:24px auto 0;padding:14px;border:1px solid #39324d;border-radius:12px;text-align:left;max-width:26rem">
+        <p style="font-size:10px;letter-spacing:.14em;text-transform:uppercase">Error Code</p>
+        <p style="font-family:ui-monospace,monospace;overflow-wrap:anywhere">${errorCode}</p>
+        <p style="margin-top:10px;font-size:10px;letter-spacing:.14em;text-transform:uppercase">Request ID</p>
+        <p style="font-family:ui-monospace,monospace;overflow-wrap:anywhere">${requestId}</p>
+      </section>
       <a href="/">Go to homepage</a>
     </main>
   </body>
@@ -83,7 +93,7 @@ export function renderErrorPage({
 </html>`;
 }
 
-export function renderMaintenancePage() {
+export function renderMaintenancePage({ requestId, errorCode }: { requestId: string; errorCode: string }) {
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -338,6 +348,10 @@ export function renderMaintenancePage() {
       <p class="eyebrow">CodeForge / System status</p>
       <h1>We’ll be <span>back shortly.</span></h1>
       <p class="message">We’re making a few improvements behind the scenes. CodeForge is temporarily unavailable while this work is underway. Please check back soon — thanks for your patience.</p>
+      <section class="diagnostics" aria-label="Error reference">
+        <div><span>Error Code</span><strong>${errorCode}</strong></div>
+        <div><span>Request ID</span><strong>${requestId}</strong></div>
+      </section>
       <div class="working">
         <div class="working-icon" aria-hidden="true">↻</div>
         <div><div class="working-title">A little maintenance, a better experience</div><div class="working-note">Your work and data remain safe.</div></div>
@@ -349,16 +363,20 @@ export function renderMaintenancePage() {
 }
 
 
-export function renderForbiddenPage() {
+export function renderForbiddenPage({ requestId }: { requestId: string }) {
   return renderStatusPage({
+    requestId,
+    errorCode: "CFD-AUTH-403",
     title: "403 — Access forbidden | CodeForge",
     heading: "403 — Access forbidden",
     message: "You don't have permission to access this resource. If you believe this is a mistake, contact the site administrator.",
   });
 }
 
-export function renderRateLimitPage() {
+export function renderRateLimitPage({ requestId }: { requestId: string }) {
   return renderStatusPage({
+    requestId,
+    errorCode: "CFD-RATE-429",
     title: "429 — Too many requests | CodeForge",
     heading: "429 — Too many requests",
     message: "You've made too many requests in a short period. Please wait a moment before trying again.",
