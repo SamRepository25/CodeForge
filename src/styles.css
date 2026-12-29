@@ -767,32 +767,32 @@ h1, h2, h3, h4 {
 }
 
 
-/* Dashboard-specific responsive layout. Desktop styling remains unchanged. */
+/* Dashboard mobile layout: constrain every dashboard region to the viewport. */
+.dashboard-tabs-root,
+.dashboard-tabs-root [role="tabpanel"],
+.dashboard-post-list {
+  min-width: 0;
+  max-width: 100%;
+}
 @media (max-width: 767px) {
   .dashboard-page {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
     padding-top: 2rem;
   }
-  .dashboard-page-header {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 1rem;
-  }
-  .dashboard-page-title {
-    font-size: clamp(1.75rem, 7vw, 2.25rem);
-    line-height: 1.15;
-  }
-  .dashboard-page-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .dashboard-tabs-root {
+    display: block;
     width: 100%;
-  }
-  .dashboard-page-actions > * {
     min-width: 0;
+    max-width: 100%;
   }
-  .dashboard-page [role="tablist"].dashboard-tabs-list {
+  .dashboard-tabs-root .dashboard-tabs-list {
     display: flex;
     width: 100%;
     max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     justify-content: flex-start;
     gap: 0.25rem;
     overflow-x: auto;
@@ -801,24 +801,46 @@ h1, h2, h3, h4 {
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
   }
-  .dashboard-page .dashboard-tabs-list::-webkit-scrollbar {
+  .dashboard-tabs-root .dashboard-tabs-list::-webkit-scrollbar {
     display: none;
   }
-  .dashboard-page .dashboard-tabs-list [role="tab"] {
+  .dashboard-tabs-root .dashboard-tabs-list [role="tab"] {
     flex: 0 0 auto;
     white-space: nowrap;
   }
+  .dashboard-tabs-root [role="tabpanel"] {
+    width: 100%;
+    min-width: 0;
+  }
+  .dashboard-new-post-row {
+    justify-content: flex-start;
+  }
+  .dashboard-new-post-row > * {
+    max-width: 100%;
+  }
+  .dashboard-post-list {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
   .dashboard-post-row {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     align-items: stretch;
     flex-direction: column;
     gap: 0.85rem;
   }
   .dashboard-post-copy {
     width: 100%;
+    min-width: 0;
     overflow-wrap: anywhere;
   }
   .dashboard-post-actions {
     width: 100%;
+    min-width: 0;
     justify-content: flex-end;
     padding-top: 0.75rem;
     border-top: 1px solid var(--editorial-line);
@@ -829,7 +851,7 @@ h1, h2, h3, h4 {
   .dashboard-profile-form .mt-5.grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .dashboard-profile-form .md\:col-span-2 {
+  .dashboard-profile-form .md\\:col-span-2 {
     grid-column: auto;
   }
   .dashboard-profile-form .mt-5.flex {
@@ -843,8 +865,5 @@ h1, h2, h3, h4 {
   .dashboard-page {
     padding-right: 0.875rem;
     padding-left: 0.875rem;
-  }
-  .dashboard-page-actions {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
