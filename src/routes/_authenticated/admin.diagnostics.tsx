@@ -62,9 +62,9 @@ function ErrorDiagnostics() {
       const { data } = await supabase.auth.getSession();
       const token = data.session?.access_token;
       if (!token) throw new Error("Sign in with the administrator account and complete MFA.");
-      const result = await lookupErrorIncidents({
+      const result = (await lookupErrorIncidents({
         data: { accessToken: token, requestId: requestId.trim(), errorCode: errorCode.trim() },
-      });
+      })) as Incident[];
       setIncidents(result);
       if (result.length === 0) setMessage("No matching incident was found. Check the identifier and try again.");
     } catch (error) {
