@@ -155,7 +155,7 @@ function Home() {
               <span>Independent developer platform</span>
             </div>
             <div className="mb-6 inline-flex items-center gap-2 text-xs font-medium text-muted-foreground">
-              <span className="h-1.5 w-1.5 rounded-full bg-electric shadow-[0_0_12px_rgba(96,255,95,0.8)]" />
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-electric shadow-[0_0_12px_rgba(96,255,95,0.8)] motion-safe:animate-pulse motion-reduce:animate-none" />
               CSE STUDENT · DEVELOPER · BUILDER
             </div>
             <p className="mb-3 text-sm font-semibold tracking-wide text-electric"><EditableText value={displayName} onSave={(value) => saveSetting("about_name", value)} as="span" /></p>
