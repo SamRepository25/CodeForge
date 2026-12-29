@@ -1,0 +1,191 @@
+import { createServerFn } from "@tanstack/react-start";
+import { randomUUID } from "node:crypto";
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const ERROR_CODE_PATTERN = /^CFD-[A-Z0-9-]{3,48}$/;
+
+function text(value: unknown, max: number, fallback = "") {
+  return typeof value === "string" ? value.slice(0, max) : fallback;
+}
+
+function safeRoute(value: unknown) {
+  const route = text(value, 512, "/").split("?")[0].split("#")[0];
+  return route.startsWith("/") ? route : "/";
+}
+
+function serviceConfig() {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw new Error("Incident storage is unavailable.");
+  return { url: url.replace(/\/$/, ""), key };
+}
+
+async function insertIncident(input: {
+  requestId: string;
+  errorCode: string;
+  status: number;
+  route: string;
+  method: string;
+  source: "server" | "client" | "router" | "api" | "database" | "auth" | "platform";
+  summary: string;
+  details: Record<string, unknown>;
+}) {
+  const { url, key } = serviceConfig();
+  const response = await fetch(`${url}/rest/v1/error_incidents`, {
+    method: "POST",
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+      Prefer: "return=minimal",
+    },
+    body: JSON.stringify({
+      request_id: input.requestId,
+      error_code: input.errorCode,
+      http_status: input.status,
+      route: input.route,
+      method: input.method,
+      source: input.source,
+      severity: input.status >= 500 ? "critical" : "error",
+      summary: input.summary.slice(0, 240),
+      diagnostic_details: input.details,
+      deployment_id: process.env.VERCEL_DEPLOYMENT_ID ?? null,
+    }),
+  });
+  if (!response.ok) {
+    const responseText = await response.text().catch(() => "");
+    throw new Error(`Incident insert failed (${response.status}): ${responseText.slice(0, 300)}`);
+  }
+}
+
+export async function recordServerIncident(input: {
+  requestId: string;
+  errorCode: string;
+  status: number;
+  route: string;
+  method: string;
+  summary: string;
+  details?: Record<string, unknown>;
+}) {
+  try {
+    await insertIncident({
+      ...input,
+      route: safeRoute(input.route),
+      method: /^(GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS)$/.test(input.method) ? input.method : "OTHER",
+      source: "server",
+      summary: text(input.summary, 240, "Unhandled server error"),
+      details: input.details ?? {},
+    });
+  } catch (error) {
+    console.error("[CodeForge diagnostics] incident persistence failed", {
+      requestId: input.requestId,
+      error: error instanceof Error ? error.message : "Unknown persistence error",
+    });
+  }
+}
+
+function validateClientIncident(data: unknown) {
+  if (!data || typeof data !== "object") throw new Error("Invalid error report.");
+  const value = data as Record<string, unknown>;
+  const requestId = text(value.requestId, 64);
+  if (!UUID_PATTERN.test(requestId)) throw new Error("Invalid request identifier.");
+  return {
+    requestId,
+    route: safeRoute(value.route),
+    name: text(value.name, 120, "Error"),
+    message: text(value.message, 500, "Client application error"),
+    stack: text(value.stack, 8000),
+    userAgent: text(value.userAgent, 400),
+  };
+}
+
+export const reportClientIncident = createServerFn({ method: "POST" })
+  .inputValidator(validateClientIncident)
+  .handler(async ({ data }) => {
+    await insertIncident({
+      requestId: data.requestId,
+      errorCode: "CFD-CLIENT-500",
+      status: 500,
+      route: data.route,
+      method: "GET",
+      source: "client",
+      summary: "Client-side application error",
+      details: {
+        name: data.name,
+        message: data.message,
+        stack: data.stack,
+        userAgent: data.userAgent,
+      },
+    }).catch((error) => {
+      console.error("[CodeForge diagnostics] client incident persistence failed", {
+        requestId: data.requestId,
+        error: error instanceof Error ? error.message : "Unknown persistence error",
+      });
+    });
+    return { accepted: true };
+  });
+
+function validateLookup(data: unknown) {
+  if (!data || typeof data !== "object") throw new Error("Invalid diagnostics request.");
+  const value = data as Record<string, unknown>;
+  const accessToken = text(value.accessToken, 4096);
+  const requestId = text(value.requestId, 64);
+  const errorCode = text(value.errorCode, 64);
+  if (!accessToken) throw new Error("Administrator authentication required.");
+  if (requestId && !UUID_PATTERN.test(requestId)) throw new Error("Invalid request ID.");
+  if (errorCode && !ERROR_CODE_PATTERN.test(errorCode)) throw new Error("Invalid error code.");
+  if (!requestId && !errorCode) throw new Error("Enter a Request ID or Error Code.");
+  return { accessToken, requestId, errorCode };
+}
+
+export const lookupErrorIncidents = createServerFn({ method: "POST" })
+  .inputValidator(validateLookup)
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: authData, error: authError } = await supabaseAdmin.auth.getUser(data.accessToken);
+    if (authError || !authData.user) throw new Error("Administrator authentication required.");
+
+    let claims: { aal?: string };
+    try {
+      const payload = data.accessToken.split(".")[1];
+      claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    } catch {
+      throw new Error("Multi-factor verification required.");
+    }
+    if (claims.aal !== "aal2") throw new Error("Multi-factor verification required.");
+
+    const { data: role, error: roleError } = await supabaseAdmin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", authData.user.id)
+      .eq("role", "admin")
+      .maybeSingle();
+    if (roleError || !role) throw new Error("Administrator access required.");
+
+    const { url, key } = serviceConfig();
+    const params = new URLSearchParams({
+      select: "request_id,error_code,http_status,route,method,source,severity,summary,diagnostic_details,deployment_id,created_at",
+      order: "created_at.desc",
+      limit: "100",
+    });
+    if (data.requestId) params.set("request_id", `eq.${data.requestId}`);
+    if (data.errorCode) params.set("error_code", `eq.${data.errorCode}`);
+
+    const response = await fetch(`${url}/rest/v1/error_incidents?${params}`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+    });
+    if (!response.ok) throw new Error("Unable to retrieve incident records.");
+    return (await response.json()) as Array<{
+      request_id: string;
+      error_code: string;
+      http_status: number;
+      route: string;
+      method: string;
+      source: string;
+      severity: string;
+      summary: string;
+      diagnostic_details: Record<string, unknown>;
+      deployment_id: string | null;
+      created_at: string;
+    }>;
+  });
