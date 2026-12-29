@@ -25,6 +25,40 @@ function errorCode(status: number) {
   return "CFD-SERVER-500";
 }
 
+async function normalizeCustomErrorResponse(request: Request, response: Response, requestId: string): Promise<Response> {
+  const status = response.status;
+  if (status !== 403 && status !== 429 && status !== 503) return response;
+
+  const code = status === 403 ? "CFD-AUTH-403" : status === 429 ? "CFD-RATE-429" : "CFD-SERVICE-503";
+  const route = new URL(request.url).pathname;
+  const summary = status === 403
+    ? "Request was forbidden."
+    : status === 429
+      ? "Request was rate limited."
+      : "Service is temporarily unavailable.";
+
+  await recordServerIncident({
+    requestId,
+    errorCode: code,
+    status,
+    route,
+    method: request.method,
+    summary,
+    details: { responseStatus: status },
+  });
+
+  const html = status === 403
+    ? renderForbiddenPage({ requestId })
+    : status === 429
+      ? renderRateLimitPage({ requestId })
+      : renderMaintenancePage({ requestId, errorCode: code });
+  const headers = new Headers(response.headers);
+  headers.set("content-type", "text/html; charset=utf-8");
+  headers.set("cache-control", "no-store");
+  headers.set("x-request-id", requestId);
+  return new Response(html, { status, statusText: response.statusText, headers });
+}
+
 function withRequestId(response: Response, requestId: string) {
   const headers = new Headers(response.headers);
   headers.set("x-request-id", requestId);
@@ -103,7 +137,8 @@ export default {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      const normalized = await normalizeCatastrophicSsrResponse(request, response, requestId);
+      const customError = await normalizeCustomErrorResponse(request, response, requestId);
+      const normalized = await normalizeCatastrophicSsrResponse(request, customError, requestId);
       return addRobotsHeader(request, withRequestId(normalized, requestId));
     } catch (error) {
       const pathname = new URL(request.url).pathname;
