@@ -1,7 +1,6 @@
-import "./lib/error-capture";
-
-import { consumeLastCapturedError } from "./lib/error-capture";
+import { randomUUID } from "node:crypto";
 import { renderErrorPage, renderForbiddenPage, renderRateLimitPage } from "./lib/error-page";
+import { recordServerIncident } from "./lib/error-diagnostics.functions";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -18,9 +17,33 @@ async function getServerEntry(): Promise<ServerEntry> {
   return serverEntryPromise;
 }
 
-// h3 swallows in-handler throws into a normal 500 Response with body
-// {"unhandled":true,"message":"HTTPError"} — try/catch alone never fires for those.
-async function normalizeCatastrophicSsrResponse(response: Response): Promise<Response> {
+function errorCode(status: number) {
+  if (status === 403) return "CFD-AUTH-403";
+  if (status === 404) return "CFD-HTTP-404";
+  if (status === 429) return "CFD-RATE-429";
+  if (status === 503) return "CFD-SERVICE-503";
+  return "CFD-SERVER-500";
+}
+
+function withRequestId(response: Response, requestId: string) {
+  const headers = new Headers(response.headers);
+  headers.set("x-request-id", requestId);
+  headers.set("cache-control", "no-store");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
+// h3 may convert an unhandled SSR throw into a generic JSON 500 response.
+// The original exception is not reliably exposed by that response, so record
+// the observed failure without inventing a more specific root cause.
+async function normalizeCatastrophicSsrResponse(
+  request: Request,
+  response: Response,
+  requestId: string,
+): Promise<Response> {
   if (response.status < 500) return response;
   const contentType = response.headers.get("content-type") ?? "";
   if (!contentType.includes("application/json")) return response;
@@ -30,37 +53,35 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
     return response;
   }
 
-  const error = consumeLastCapturedError() ?? new Error(`h3 swallowed SSR error: ${body}`);
-  console.error(error);
-
-  const message = error instanceof Error ? error.message : String(error);
-  const normalizedMessage = message.toLowerCase();
-
-  if (/\b(forbidden|access denied|not authorized)\b/.test(normalizedMessage)) {
-    return new Response(renderForbiddenPage(), {
-      status: 403,
-      headers: {
-        "content-type": "text/html; charset=utf-8",
-        "cache-control": "no-store",
-      },
-    });
-  }
-
-  if (/\b(rate.?limit|too many requests)\b/.test(normalizedMessage)) {
-    return new Response(renderRateLimitPage(), {
-      status: 429,
-      headers: {
-        "content-type": "text/html; charset=utf-8",
-        "cache-control": "no-store",
-        "retry-after": "60",
-      },
-    });
-  }
-
-  return new Response(renderErrorPage(), {
-    status: 500,
-    headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+  const pathname = new URL(request.url).pathname;
+  const code = "CFD-SERVER-500";
+  console.error("[CodeForge] unhandled SSR failure", {
+    requestId,
+    errorCode: code,
+    route: pathname,
+    method: request.method,
+    deploymentId: process.env.VERCEL_DEPLOYMENT_ID ?? null,
   });
+  await recordServerIncident({
+    requestId,
+    errorCode: code,
+    status: 500,
+    route: pathname,
+    method: request.method,
+    summary: "Unhandled server-side rendering failure; inspect correlated deployment logs.",
+    details: {
+      observedResponse: "h3_unhandled_http_error",
+      deploymentId: process.env.VERCEL_DEPLOYMENT_ID ?? null,
+    },
+  });
+
+  return withRequestId(
+    new Response(renderErrorPage({ requestId, errorCode: code }), {
+      status: 500,
+      headers: { "content-type": "text/html; charset=utf-8" },
+    }),
+    requestId,
+  );
 }
 
 const PRIVATE_PATH = /^\/(admin|dashboard|auth|mfa-setup|mfa-verify)(\/|$)/;
@@ -78,16 +99,42 @@ function addRobotsHeader(request: Request, response: Response): Response {
 
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    const requestId = randomUUID();
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return addRobotsHeader(request, await normalizeCatastrophicSsrResponse(response));
+      const normalized = await normalizeCatastrophicSsrResponse(request, response, requestId);
+      return addRobotsHeader(request, withRequestId(normalized, requestId));
     } catch (error) {
-      console.error(error);
-      return new Response(renderErrorPage(), {
+      const pathname = new URL(request.url).pathname;
+      const code = "CFD-SERVER-500";
+      console.error("[CodeForge] server request failed", {
+        requestId,
+        errorCode: code,
+        route: pathname,
+        method: request.method,
+        errorName: error instanceof Error ? error.name : "UnknownError",
+        errorMessage: error instanceof Error ? error.message.slice(0, 500) : "Unknown server error",
+        stack: error instanceof Error ? error.stack?.slice(0, 8000) : undefined,
+      });
+      await recordServerIncident({
+        requestId,
+        errorCode: code,
+        status: 500,
+        route: pathname,
+        method: request.method,
+        summary: "Unhandled server request failure.",
+        details: {
+          errorName: error instanceof Error ? error.name : "UnknownError",
+          errorMessage: error instanceof Error ? error.message.slice(0, 500) : "Unknown server error",
+          stack: error instanceof Error ? error.stack?.slice(0, 8000) : undefined,
+        },
+      });
+      const response = new Response(renderErrorPage({ requestId, errorCode: code }), {
         status: 500,
         headers: { "content-type": "text/html; charset=utf-8" },
       });
+      return addRobotsHeader(request, withRequestId(response, requestId));
     }
   },
 };
