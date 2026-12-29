@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Activity, AlertTriangle, ArrowLeft, Bug, CalendarClock, ChevronLeft, ChevronRight, CircleAlert, Copy, Database, Search, ShieldCheck, Siren, X } from "lucide-react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { supabase } from "@/integrations/supabase/client";
@@ -55,7 +55,6 @@ function ObservabilityCenter() {
       if (!token) throw new Error("Administrator session unavailable. Sign in again.");
       const result = await getErrorMonitoringData({ data: { accessToken: token, page, pageSize: 25, search, severity, source, since: "" } }) as MonitoringResult;
       setData(result);
-      if (selected) setSelected(result.incidents.find((item) => item.request_id === selected.request_id) ?? selected);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to load monitoring data.");
     } finally { setBusy(false); }
@@ -143,6 +142,6 @@ function ObservabilityCenter() {
   </SiteLayout>;
 }
 
-function Metric({ icon, label, value, hint, danger = false }: { icon: React.ReactNode; label: string; value: number | string; hint: string; danger?: boolean }) {
+function Metric({ icon, label, value, hint, danger = false }: { icon: ReactNode; label: string; value: number | string; hint: string; danger?: boolean }) {
   return <article className="min-w-0 rounded-2xl border border-white/10 bg-[#0d1511] p-4 sm:p-5"><div className="flex items-center justify-between gap-2"><span className="text-xs text-slate-400">{label}</span><span className={danger ? "text-red-300" : "text-emerald-300"}>{icon}</span></div><p className={`mt-3 font-display text-3xl font-bold ${danger ? "text-red-300" : "text-slate-100"}`}>{value}</p><p className="mt-1 text-[11px] text-slate-600">{hint}</p></article>;
 }
