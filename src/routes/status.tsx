@@ -99,9 +99,14 @@ function PublicStatusPage() {
                 <h1 className="font-display text-4xl font-semibold tracking-tight text-white sm:text-5xl">System status</h1>
                 <p className="mt-3 max-w-xl text-sm leading-6 text-slate-400">Live service health and availability information for CodeForgeDev.</p>
               </div>
-              <button type="button" onClick={() => void status.refetch()} disabled={status.isFetching} className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.035] px-3.5 py-2.5 text-xs font-semibold text-slate-300 transition hover:border-emerald-300/30 hover:text-emerald-200 disabled:cursor-wait disabled:opacity-60">
-                <RefreshCw className={`h-3.5 w-3.5 ${status.isFetching ? "animate-spin" : ""}`} /> {status.isFetching ? "Checking…" : "Refresh status"}
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <a href="#incident-updates" className="inline-flex items-center gap-2 rounded-lg border border-emerald-300/25 bg-emerald-300/[0.07] px-3.5 py-2.5 text-xs font-semibold text-emerald-200 transition hover:border-emerald-300/45 hover:bg-emerald-300/[0.12] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300">
+                  <Activity className="h-3.5 w-3.5" /> View what’s happening
+                </a>
+                <button type="button" onClick={() => void status.refetch()} disabled={status.isFetching} className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.035] px-3.5 py-2.5 text-xs font-semibold text-slate-300 transition hover:border-emerald-300/30 hover:text-emerald-200 disabled:cursor-wait disabled:opacity-60">
+                  <RefreshCw className={`h-3.5 w-3.5 ${status.isFetching ? "animate-spin" : ""}`} /> {status.isFetching ? "Checking…" : "Refresh status"}
+                </button>
+              </div>
             </div>
           </header>
 
@@ -138,8 +143,8 @@ function PublicStatusPage() {
           </section>
 
           <section className="mt-5 grid gap-4 sm:grid-cols-2">
-            <article className="rounded-2xl border border-white/10 bg-[#0c1410]/80 p-5">
-              <div className="flex items-center gap-2 text-emerald-200"><ShieldCheck className="h-4 w-4" /><h2 className="text-sm font-semibold text-slate-200">Incident updates</h2></div>
+            <article id="incident-updates" className="scroll-mt-8 rounded-2xl border border-white/10 bg-[#0c1410]/80 p-5">
+              <div className="flex items-center gap-2 text-emerald-200"><ShieldCheck className="h-4 w-4" /><h2 className="text-sm font-semibold text-slate-200">What’s happening</h2></div>
               <p className="mt-3 text-xs leading-6 text-slate-500">
                 {snapshot.overall === "operational"
                   ? "No active service issues were detected by the latest checks."
