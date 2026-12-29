@@ -67,6 +67,7 @@ export function Footer() {
             <ul className="mt-5 space-y-3 text-sm text-muted-foreground">
               <li><Link to="/privacy-policy" className="transition-colors hover:text-electric">Privacy Policy</Link></li>
               <li><Link to="/terms" className="transition-colors hover:text-electric">Terms & Conditions</Link></li>
+              <li><Link to="/status" className="transition-colors hover:text-electric">System Status</Link></li>
             </ul>
             <p className="mt-8 text-xs leading-6 text-muted-foreground">Built with curiosity, care and a willingness to keep learning.</p>
           </div>
