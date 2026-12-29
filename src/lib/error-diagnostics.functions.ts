@@ -145,14 +145,10 @@ export const lookupErrorIncidents = createServerFn({ method: "POST" })
     const { data: authData, error: authError } = await supabaseAdmin.auth.getUser(data.accessToken);
     if (authError || !authData.user) throw new Error("Administrator authentication required.");
 
-    let claims: { aal?: string };
-    try {
-      const payload = data.accessToken.split(".")[1];
-      claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
-    } catch {
+    const { data: claimsData, error: claimsError } = await supabaseAdmin.auth.getClaims(data.accessToken);
+    if (claimsError || claimsData?.claims?.aal !== "aal2") {
       throw new Error("Multi-factor verification required.");
     }
-    if (claims.aal !== "aal2") throw new Error("Multi-factor verification required.");
 
     const { data: role, error: roleError } = await supabaseAdmin
       .from("user_roles")
