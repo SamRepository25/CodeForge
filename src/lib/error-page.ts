@@ -64,30 +64,32 @@ export function renderErrorPage({
     <meta name="theme-color" content="#080b08" />
     <title>500 — Something went wrong | CodeForgeDev</title>
     <style>
-      :root { color-scheme: dark; font: 15px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #080b08; color: #e9eee7; }
+      :root { color-scheme: dark; font: 15px/1.6 "DM Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #080b08; color: #e9eee7; }
       * { box-sizing: border-box; }
       body { display: grid; min-height: 100vh; min-height: 100svh; place-items: center; margin: 0; padding: 24px; background: radial-gradient(ellipse at 50% 15%, rgba(117,237,112,.07), transparent 55%), #080b08; }
-      main { width: 100%; max-width: 640px; padding: clamp(30px, 6vw, 54px) clamp(20px, 5vw, 44px); border: 1px solid rgba(190,214,184,.15); border-radius: 22px; background: rgba(10,16,11,.82); box-shadow: 0 24px 80px rgba(0,0,0,.32); text-align: center; }
+      main { width: 100%; max-width: 448px; padding: clamp(30px, 6vw, 40px); border: 1px solid rgba(190,214,184,.15); border-radius: 22px; background: rgba(10,16,11,.82); box-shadow: 0 24px 80px rgba(0,0,0,.32); text-align: center; }
       .brand { color: #b7fc78; font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
-      h1 { margin: 22px 0 12px; font-size: clamp(28px, 6vw, 38px); line-height: 1.2; letter-spacing: -.04em; }
-      p { margin: 0; color: #a8b2a5; }
-      .diagnostics { display: grid; gap: 10px; margin: 26px auto 0; padding: 16px; max-width: 420px; border: 1px solid rgba(190,214,184,.12); border-radius: 12px; background: rgba(255,255,255,.025); text-align: left; }
+      .code { margin: 12px 0 0; color: #b7fc78; font-family: "Space Grotesk", "DM Sans", ui-sans-serif, system-ui, sans-serif; font-size: clamp(4.5rem, 16vw, 6rem); font-weight: 700; letter-spacing: -.07em; line-height: 1; }
+      h1 { margin: 14px 0 8px; font-size: clamp(1.2rem, 5vw, 1.5rem); line-height: 1.25; letter-spacing: -.03em; }
+      .message { margin: 0; color: #a8b2a5; font-size: .9rem; }
+      .diagnostics { display: grid; gap: 12px; margin: 24px auto 0; padding: 16px; max-width: 100%; border: 1px solid rgba(190,214,184,.12); border-radius: 12px; background: rgba(255,255,255,.025); text-align: left; }
       .diagnostics span { display: block; margin-bottom: 3px; color: #829080; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
       .diagnostics strong { display: block; overflow-wrap: anywhere; color: #dce8d8; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
-      a { display: inline-flex; margin-top: 26px; padding: 11px 18px; border: 1px solid rgba(117,237,112,.3); border-radius: 10px; background: rgba(96,255,95,.09); color: #d5f4cc; font-weight: 650; text-decoration: none; }
+      a { display: inline-flex; justify-content: center; margin-top: 24px; padding: 10px 16px; border: 1px solid rgba(117,237,112,.3); border-radius: 10px; background: rgba(96,255,95,.09); color: #d5f4cc; font-size: 13px; font-weight: 650; text-decoration: none; }
       a:hover { background: rgba(96,255,95,.15); }
     </style>
   </head>
   <body>
     <main>
       <div class="brand">CodeForgeDev</div>
+      <div class="code" aria-hidden="true">500</div>
       <h1>500 — Something went wrong</h1>
-      <p>An unexpected error occurred. Please try again in a little while.</p>
+      <p class="message">An unexpected error occurred. Please try again in a little while.</p>
       <section class="diagnostics" aria-label="Error reference">
         <div><span>Error Code</span><strong>${safeErrorCode}</strong></div>
         <div><span>Request ID</span><strong>${safeRequestId}</strong></div>
       </section>
-      <a href="/">Go to homepage</a>
+      <a href="/">Go home</a>
     </main>
   </body>
 </html>`;
