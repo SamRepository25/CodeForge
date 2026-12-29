@@ -193,7 +193,7 @@ function Dashboard() {
           ))}
         </div>
 
-        <Tabs defaultValue="posts" className="mt-10">
+        <Tabs defaultValue="posts" className="dashboard-tabs-root mt-10 w-full min-w-0">
           <TabsList className="dashboard-tabs-list">
             <TabsTrigger value="posts">My posts</TabsTrigger>
             <TabsTrigger value="bookmarks">Bookmarks</TabsTrigger>
@@ -202,12 +202,12 @@ function Dashboard() {
           </TabsList>
 
           <TabsContent value="posts" className="mt-6">
-            <div className="mb-4 flex justify-end">
+            <div className="dashboard-new-post-row mb-4 flex justify-end">
               <Button asChild className="rounded-xl bg-gradient-to-r from-violet to-electric text-white">
                 <Link to="/dashboard/new"><Plus className="mr-1.5 h-4 w-4" />New post</Link>
               </Button>
             </div>
-            <div className="glass divide-y divide-border/40 rounded-2xl">
+            <div className="dashboard-post-list glass divide-y divide-border/40 rounded-2xl">
               {(posts.data ?? []).length === 0 && <div className="p-8 text-center text-sm text-muted-foreground">No posts yet. Create your first article.</div>}
               {(posts.data ?? []).map((p) => (
                 <div key={p.id} className="dashboard-post-row flex flex-wrap items-center justify-between gap-3 p-4">
