@@ -25,7 +25,6 @@ import {
 import { PrivacyBlur } from "@/components/PrivacyBlur";
 
 export const Route = createFileRoute("/_authenticated")({
-  ssr: false,
   head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
   beforeLoad: async ({ location }) => {
     // Admin has its own fail-closed access screen so unauthenticated and
