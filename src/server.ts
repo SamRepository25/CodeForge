@@ -56,7 +56,7 @@ async function normalizeCustomErrorResponse(request: Request, response: Response
     ? renderForbiddenPage({ requestId })
     : status === 429
       ? renderRateLimitPage({ requestId })
-      : renderMaintenancePage({ requestId, errorCode: code });
+      : renderMaintenancePage();
   const headers = new Headers(response.headers);
   headers.set("content-type", "text/html; charset=utf-8");
   headers.set("cache-control", "no-store");
