@@ -25,6 +25,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ResumeAccessRouteImport } from './routes/resume-access'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
+import { Route as StatusRouteImport } from './routes/status'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin.route'
 import { Route as AuthenticatedAdminDiagnosticsRouteImport } from './routes/_authenticated/admin.diagnostics'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -111,6 +112,11 @@ const ThankYouRoute = ThankYouRouteImport.update({
   path: '/thank-you',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StatusRoute = StatusRouteImport.update({
+  id: '/status',
+  path: '/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -160,6 +166,7 @@ export interface FileRoutesByFullPath {
   '/resume-access': typeof ResumeAccessRoute
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
+  '/status': typeof StatusRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/admin/diagnostics': typeof AuthenticatedAdminDiagnosticsRoute
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
@@ -183,6 +190,7 @@ export interface FileRoutesByTo {
   '/resume-access': typeof ResumeAccessRoute
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
+  '/status': typeof StatusRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/admin/diagnostics': typeof AuthenticatedAdminDiagnosticsRoute
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
@@ -208,6 +216,7 @@ export interface FileRoutesById {
   '/resume-access': typeof ResumeAccessRoute
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
+  '/status': typeof StatusRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/admin/diagnostics': typeof AuthenticatedAdminDiagnosticsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteWithChildren
@@ -233,6 +242,7 @@ export interface FileRouteTypes {
     | '/resume-access'
     | '/terms'
     | '/thank-you'
+    | '/status'
     | '/admin'
     | '/admin/diagnostics'
     | '/dashboard'
@@ -256,6 +266,7 @@ export interface FileRouteTypes {
     | '/resume-access'
     | '/terms'
     | '/thank-you'
+    | '/status'
     | '/admin'
     | '/admin/diagnostics'
     | '/dashboard'
@@ -280,6 +291,7 @@ export interface FileRouteTypes {
     | '/resume-access'
     | '/terms'
     | '/thank-you'
+    | '/status'
     | '/_authenticated/admin'
     | '/_authenticated/admin/diagnostics'
     | '/_authenticated/dashboard'
@@ -305,6 +317,7 @@ export interface RootRouteChildren {
   ResumeAccessRoute: typeof ResumeAccessRoute
   TermsRoute: typeof TermsRoute
   ThankYouRoute: typeof ThankYouRoute
+  StatusRoute: typeof StatusRoute
   BlogsSlugRoute: typeof BlogsSlugRoute
 }
 
@@ -422,6 +435,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ThankYouRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/status': {
+      id: '/status'
+      path: '/status'
+      fullPath: '/status'
+      preLoaderRoute: typeof StatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/diagnostics': {
       id: '/_authenticated/admin/diagnostics'
       path: '/diagnostics'
@@ -524,6 +544,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResumeAccessRoute: ResumeAccessRoute,
   TermsRoute: TermsRoute,
   ThankYouRoute: ThankYouRoute,
+  StatusRoute: StatusRoute,
   BlogsSlugRoute: BlogsSlugRoute,
 }
 export const routeTree = rootRouteImport
