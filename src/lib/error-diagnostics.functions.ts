@@ -101,6 +101,33 @@ function validateClientIncident(data: unknown) {
   };
 }
 
+export const reportNotFoundIncident = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => {
+    if (!data || typeof data !== "object") throw new Error("Invalid not-found report.");
+    const value = data as Record<string, unknown>;
+    const requestId = text(value.requestId, 64);
+    if (!UUID_PATTERN.test(requestId)) throw new Error("Invalid request identifier.");
+    return { requestId, route: safeRoute(value.route) };
+  })
+  .handler(async ({ data }) => {
+    await insertIncident({
+      requestId: data.requestId,
+      errorCode: "CFD-HTTP-404",
+      status: 404,
+      route: data.route,
+      method: "GET",
+      source: "router",
+      summary: "Requested page was not found",
+      details: { kind: "not_found" },
+    }).catch((error) => {
+      console.error("[CodeForge diagnostics] not-found incident persistence failed", {
+        requestId: data.requestId,
+        error: error instanceof Error ? error.message : "Unknown persistence error",
+      });
+    });
+    return { accepted: true };
+  });
+
 export const reportClientIncident = createServerFn({ method: "POST" })
   .inputValidator(validateClientIncident)
   .handler(async ({ data }) => {
