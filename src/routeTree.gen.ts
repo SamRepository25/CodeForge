@@ -257,6 +257,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/thank-you'
     | '/admin'
+    | '/admin/diagnostics'
     | '/dashboard'
     | '/blogs/$slug'
     | '/dashboard/new'
@@ -280,6 +281,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/thank-you'
     | '/_authenticated/admin'
+    | '/_authenticated/admin/diagnostics'
     | '/_authenticated/dashboard'
     | '/blogs_/$slug'
     | '/_authenticated/dashboard/new'
@@ -419,13 +421,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/thank-you'
       preLoaderRoute: typeof ThankYouRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/admin/diagnostics': {
-      id: '/_authenticated/admin/diagnostics'
-      path: '/admin/diagnostics'
-      fullPath: '/admin/diagnostics'
-      preLoaderRoute: typeof AuthenticatedAdminDiagnosticsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin/diagnostics': {
       id: '/_authenticated/admin/diagnostics'
