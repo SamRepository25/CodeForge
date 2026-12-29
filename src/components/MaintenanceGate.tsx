@@ -125,12 +125,20 @@ export function MaintenanceGate({ children }: { children: ReactNode }) {
             </div>
           </div>
 
-          <a
-            href="/"
-            className="mt-7 inline-flex items-center gap-2 rounded-lg border border-[#75ed70]/30 bg-[#60ff5f]/[0.09] px-4 py-2.5 text-[13px] font-semibold text-[#d5f4cc] transition hover:-translate-y-px hover:border-[#75ed70]/60 hover:bg-[#60ff5f]/[0.14] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#75ed70]"
-          >
-            Return to CodeForge <span aria-hidden="true">↗</span>
-          </a>
+          <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <a
+              href="/status"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#75ed70]/45 bg-[#60ff5f]/[0.12] px-4 py-2.5 text-[13px] font-semibold text-[#d5f4cc] transition hover:-translate-y-px hover:border-[#75ed70]/70 hover:bg-[#60ff5f]/[0.18] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#75ed70]"
+            >
+              View system status <span aria-hidden="true">↗</span>
+            </a>
+            <a
+              href="/"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#bed6b8]/[0.16] bg-white/[0.025] px-4 py-2.5 text-[13px] font-semibold text-[#c9d5c6] transition hover:border-[#bed6b8]/30 hover:bg-white/[0.05] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#75ed70]"
+            >
+              Return to CodeForge <span aria-hidden="true">↗</span>
+            </a>
+          </div>
 
           <div className="mt-9 border-t border-[#bed6b8]/[0.12] pt-5">
             <p className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-[#7f8c7e]">
