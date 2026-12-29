@@ -27,7 +27,12 @@ function errorCode(status: number) {
 
 async function normalizeCustomErrorResponse(request: Request, response: Response, requestId: string): Promise<Response> {
   const status = response.status;
-  if (status !== 403 && status !== 429 && status !== 503) return response;
+  const acceptsHtml = request.headers.get("accept")?.includes("text/html") ?? false;
+  if (
+    (status !== 403 && status !== 429 && status !== 503) ||
+    (request.method !== "GET" && request.method !== "HEAD") ||
+    !acceptsHtml
+  ) return response;
 
   const code = status === 403 ? "CFD-AUTH-403" : status === 429 ? "CFD-RATE-429" : "CFD-SERVICE-503";
   const route = new URL(request.url).pathname;
