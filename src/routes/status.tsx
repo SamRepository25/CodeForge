@@ -25,6 +25,7 @@ const stateCopy: Record<PublicServiceState, { label: string; description: string
   degraded: { label: "Some systems experiencing issues", description: "One or more supporting services are not responding as expected." },
   outage: { label: "Service outage detected", description: "The public website check is currently failing." },
   unknown: { label: "Status temporarily unavailable", description: "One or more checks could not be completed. Please try again shortly." },
+  maintenance: { label: "Maintenance in progress", description: "CodeForge is temporarily in maintenance mode. The public status page remains available while the website is being updated." },
 };
 
 function StateIcon({ state, className = "h-5 w-5" }: { state: PublicServiceState; className?: string }) {
@@ -146,9 +147,11 @@ function PublicStatusPage() {
             <article id="incident-updates" className="scroll-mt-8 rounded-2xl border border-white/10 bg-[#0c1410]/80 p-5">
               <div className="flex items-center gap-2 text-emerald-200"><ShieldCheck className="h-4 w-4" /><h2 className="text-sm font-semibold text-slate-200">What’s happening</h2></div>
               <p className="mt-3 text-xs leading-6 text-slate-500">
-                {snapshot.overall === "operational"
-                  ? "No active service issues were detected by the latest checks."
-                  : "One or more live checks need attention. The component details above show the affected service."}
+                {snapshot.overall === "maintenance"
+                  ? "Scheduled or administrative maintenance mode is currently enabled. The main website is temporarily unavailable; this status page remains available for updates."
+                  : snapshot.overall === "operational"
+                    ? "No active service issues were detected by the latest checks."
+                    : "One or more live checks need attention. The component details above show the affected service."}
               </p>
             </article>
             <article className="rounded-2xl border border-white/10 bg-[#0c1410]/80 p-5">

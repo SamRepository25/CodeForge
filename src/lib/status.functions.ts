@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 
-export type PublicServiceState = "operational" | "degraded" | "outage" | "unknown";
+export type PublicServiceState = "operational" | "degraded" | "outage" | "unknown" | "maintenance";
 export type PublicServiceCheck = {
   id: "website" | "database" | "authentication";
   name: string;
@@ -40,7 +40,7 @@ export const getPublicStatus = createServerFn({ method: "GET" }).handler(
       process.env.SUPABASE_PUBLISHABLE_KEY ??
       process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
-    const [website, database, authentication] = await Promise.all([
+    const [website, database, authentication, maintenanceSetting] = await Promise.all([
       probe("https://codeforgedev.vercel.app/"),
       supabaseUrl && serviceRoleKey
         ? probe(
@@ -58,6 +58,28 @@ export const getPublicStatus = createServerFn({ method: "GET" }).handler(
             headers: { apikey: publishableKey },
           })
         : Promise.resolve({ ok: false, latencyMs: null }),
+      supabaseUrl && serviceRoleKey
+        ? (async () => {
+            try {
+              const response = await fetch(
+                supabaseUrl + "/rest/v1/site_settings?select=value&key=eq.site.maintenance_mode&limit=1",
+                {
+                  headers: {
+                    apikey: serviceRoleKey,
+                    Authorization: "Bearer " + serviceRoleKey,
+                  },
+                  cache: "no-store",
+                  signal: AbortSignal.timeout(6000),
+                },
+              );
+              if (!response.ok) return { enabled: false, known: false };
+              const rows = (await response.json()) as Array<{ value?: string | null }>;
+              return { enabled: rows[0]?.value === "true", known: true };
+            } catch {
+              return { enabled: false, known: false };
+            }
+          })()
+        : Promise.resolve({ enabled: false, known: false }),
     ]);
 
     const checks: PublicServiceCheck[] = [
@@ -92,13 +114,17 @@ export const getPublicStatus = createServerFn({ method: "GET" }).handler(
       },
     ];
 
-    const overall: PublicServiceState = checks.some((check) => check.status === "outage")
-      ? "outage"
-      : checks.some((check) => check.status === "degraded")
-        ? "degraded"
-        : checks.some((check) => check.status === "unknown")
-          ? "unknown"
-          : "operational";
+    const overall: PublicServiceState = maintenanceSetting.enabled
+      ? "maintenance"
+      : !maintenanceSetting.known
+        ? "unknown"
+        : checks.some((check) => check.status === "outage")
+          ? "outage"
+          : checks.some((check) => check.status === "degraded")
+            ? "degraded"
+            : checks.some((check) => check.status === "unknown")
+              ? "unknown"
+              : "operational";
 
     return { overall, checkedAt: new Date().toISOString(), checks };
   },
