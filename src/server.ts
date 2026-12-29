@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { renderErrorPage, renderForbiddenPage, renderRateLimitPage } from "./lib/error-page";
+import { renderErrorPage, renderForbiddenPage, renderMaintenancePage, renderRateLimitPage } from "./lib/error-page";
 import { recordServerIncident } from "./lib/error-diagnostics.functions";
 
 type ServerEntry = {
