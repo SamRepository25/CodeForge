@@ -34,7 +34,7 @@ const maintenanceMiddleware = createMiddleware().server(async ({ next, request }
       const response = await next();
       if (response.response.status === 404) return response;
 
-      return new Response(renderMaintenancePage({ requestId: randomUUID(), errorCode: "CFD-SERVICE-503" }), {
+      return new Response(renderMaintenancePage(), {
         status: 503,
         headers: {
           "content-type": "text/html; charset=utf-8",
