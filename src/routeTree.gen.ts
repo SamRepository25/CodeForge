@@ -167,8 +167,6 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
   '/status': typeof StatusRoute
-  '/status': typeof StatusRoute
-  '/status': typeof StatusRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/admin/diagnostics': typeof AuthenticatedAdminDiagnosticsRoute
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
@@ -192,6 +190,7 @@ export interface FileRoutesByTo {
   '/resume-access': typeof ResumeAccessRoute
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
+  '/status': typeof StatusRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/admin/diagnostics': typeof AuthenticatedAdminDiagnosticsRoute
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
@@ -217,6 +216,7 @@ export interface FileRoutesById {
   '/resume-access': typeof ResumeAccessRoute
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
+  '/status': typeof StatusRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/admin/diagnostics': typeof AuthenticatedAdminDiagnosticsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteWithChildren
@@ -243,8 +243,6 @@ export interface FileRouteTypes {
     | '/terms'
     | '/thank-you'
     | '/status'
-    | '/status'
-    | '/status'
     | '/admin'
     | '/admin/diagnostics'
     | '/dashboard'
@@ -268,6 +266,7 @@ export interface FileRouteTypes {
     | '/resume-access'
     | '/terms'
     | '/thank-you'
+    | '/status'
     | '/admin'
     | '/admin/diagnostics'
     | '/dashboard'
@@ -292,6 +291,7 @@ export interface FileRouteTypes {
     | '/resume-access'
     | '/terms'
     | '/thank-you'
+    | '/status'
     | '/_authenticated/admin'
     | '/_authenticated/admin/diagnostics'
     | '/_authenticated/dashboard'
