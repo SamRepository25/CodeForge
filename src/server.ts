@@ -115,7 +115,7 @@ export default {
         method: request.method,
         errorName: error instanceof Error ? error.name : "UnknownError",
         errorMessage: error instanceof Error ? error.message.slice(0, 500) : "Unknown server error",
-        stack: error instanceof Error ? error.stack?.slice(0, 8000) : undefined,
+        stack: error instanceof Error ? (error.stack?.slice(0, 8000) ?? null) : null,
       });
       await recordServerIncident({
         requestId,
@@ -127,7 +127,7 @@ export default {
         details: {
           errorName: error instanceof Error ? error.name : "UnknownError",
           errorMessage: error instanceof Error ? error.message.slice(0, 500) : "Unknown server error",
-          stack: error instanceof Error ? error.stack?.slice(0, 8000) : undefined,
+          stack: error instanceof Error ? (error.stack?.slice(0, 8000) ?? null) : null,
         },
       });
       const response = new Response(renderErrorPage({ requestId, errorCode: code }), {
