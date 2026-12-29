@@ -21,10 +21,10 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-background/55 shadow-[0_8px_30px_rgba(0,0,0,0.18)] backdrop-blur-2xl backdrop-saturate-150">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:gap-5 sm:px-8 sm:py-4 lg:px-10">
-        <Link to="/" className="group flex shrink-0 items-center gap-3" onClick={() => setOpen(false)} aria-label="CodeForge home">
+        <Link to="/" className="group flex shrink-0 items-center gap-3" onClick={() => setOpen(false)} aria-label="CodeForgeDev home">
           <img src="/codeforge-logo.webp" alt="" width={36} height={36} className="h-9 w-9 shrink-0 object-contain" />
           <span className="flex flex-col leading-none">
-            <span className="font-display text-lg font-semibold tracking-tight text-foreground">CodeForge<span className="text-electric">.</span></span>
+            <span className="font-display text-lg font-semibold tracking-tight text-foreground" style={{ fontFamily: '"Space Grotesk", ui-sans-serif, sans-serif', fontWeight: 600, letterSpacing: "-0.035em" }}>CodeForgeDev<span className="text-electric">.</span></span>
             <span className="mt-1.5 hidden text-[9px] font-medium uppercase tracking-[0.2em] text-muted-foreground sm:block">Forge ideas into reality</span>
           </span>
         </Link>

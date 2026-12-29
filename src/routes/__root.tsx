@@ -86,6 +86,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", content: "#0b0b14" },
     ],
     links: [
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&display=swap" },
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/codeforge-logo.webp?v=1", type: "image/webp", sizes: "96x96" },
       { rel: "shortcut icon", href: "/codeforge-logo.webp?v=1", type: "image/webp" },
