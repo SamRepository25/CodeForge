@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const file = path.join(root, "src", "routes", "_authenticated", "admin.tsx");
+const file = path.join(root, "src", "routes", "_authenticated", "admin.index.tsx");
 
 let source = fs.readFileSync(file, "utf8");
 const newline = source.includes("\r\n") ? "\r\n" : "\n";
@@ -25,7 +25,7 @@ if (count === 2) {
   throw new Error(`Unexpected Metric declaration count: ${count}`);
 }
 
-// The Admin Control Center remains in the existing route file.
+// The Admin Control Center lives in the admin index route file.
 // This idempotent preparation step wires the Devices panel into that route
 // for both development and production builds.
 
@@ -100,7 +100,7 @@ if (!source.includes(devicesRender)) {
   );
 }
 
-// Write the updated Admin route.
+// Write the updated Admin index route.
 fs.writeFileSync(file, source, "utf8");
 
 console.log("Admin Devices integration: ready");
