@@ -70,15 +70,14 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   }, [error, requestId]);
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
-      <div className="glass max-w-md rounded-2xl p-8 text-center">
-        <h1 className="text-xl font-semibold">500 — Something went wrong</h1>
+      <div className="glass max-w-md rounded-2xl p-10 text-center">
+        <h1 className="font-display text-7xl font-bold gradient-text">500</h1>
+        <h2 className="mt-4 text-xl font-semibold">Something went wrong</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           An unexpected error occurred. Please try again.
         </p>
-        <div className="mt-4 space-y-1 text-xs text-muted-foreground">
-          <p>Error Code: CFD-CLIENT-500</p>
-          <p className="break-all font-mono">Request ID: {requestId}</p>
-        </div>
+        <p className="mt-4 text-xs text-muted-foreground">Error Code: CFD-CLIENT-500</p>
+        <p className="mt-1 break-all font-mono text-[11px] text-muted-foreground">Request ID: {requestId}</p>
         <div className="mt-6 flex justify-center gap-2">
           <button
             onClick={() => {
