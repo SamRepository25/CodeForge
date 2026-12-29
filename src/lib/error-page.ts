@@ -100,7 +100,7 @@ export function renderMaintenancePage() {
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>503 — Maintenance in progress | CodeForge</title>
+    <title>503 — Maintenance in progress | CodeForgeDev</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#080b08" />
     <meta name="robots" content="noindex, nofollow" />
@@ -366,17 +366,17 @@ export function renderMaintenancePage() {
     <div class="network" aria-hidden="true"></div>
     <div class="orbit" aria-hidden="true"></div>
     <main>
-      <div class="brand-mark"><img src="/codeforge-logo.webp" alt="CodeForge official logo" /></div>
+      <div class="brand-mark"><img src="/codeforge-logo.webp" alt="CodeForgeDev official logo" /></div>
       <div class="status"><span class="status-dot" aria-hidden="true"></span>Maintenance in progress</div>
-      <p class="eyebrow">CodeForge / System status</p>
+      <p class="eyebrow">CodeForgeDev / System status</p>
       <h1>We’ll be <span>back shortly.</span></h1>
-      <p class="message">We’re making a few improvements behind the scenes. CodeForge is temporarily unavailable while this work is underway. Please check back soon — thanks for your patience.</p>
+      <p class="message">We’re making a few improvements behind the scenes. CodeForgeDev is temporarily unavailable while this work is underway. Please check back soon — thanks for your patience.</p>
       <div class="working">
         <div class="working-icon" aria-hidden="true">↻</div>
-        <div><div class="working-title">A little maintenance, a better experience</div><div class="working-note">Your work and data remain safe.</div></div>
+        <div><div class="working-title">A little maintenance, a better experience</div></div>
       </div>
       <a class="status-link" href="/status">View status page <span aria-hidden="true">↗</span></a>
-      <footer>CodeForge · Cloud · Systems · Security</footer>
+      <footer>CodeForgeDev · Cloud · Systems · Security</footer>
     </main>
   </body>
 </html>`;
