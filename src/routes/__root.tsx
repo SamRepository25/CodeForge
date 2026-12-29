@@ -9,7 +9,8 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { reportClientIncident } from "@/lib/error-diagnostics.functions";
 import { Analytics } from "@vercel/analytics/react";
 import appCss from "../styles.css?url";
 import { AuthProvider } from "@/hooks/use-auth";
@@ -18,6 +19,7 @@ import { EditModeProvider } from "@/contexts/EditModeContext";
 import { MaintenanceGate } from "@/components/MaintenanceGate";
 
 function NotFoundComponent() {
+  const requestId = useRequestId();
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="glass max-w-md rounded-2xl p-10 text-center">
@@ -26,6 +28,8 @@ function NotFoundComponent() {
         <p className="mt-2 text-sm text-muted-foreground">
           The page you're looking for doesn't exist or has been moved.
         </p>
+        <p className="mt-4 text-xs text-muted-foreground">Error Code: CFD-HTTP-404</p>
+        <p className="mt-1 break-all font-mono text-[11px] text-muted-foreground">Request ID: {requestId}</p>
         <Link
           to="/"
           className="mt-6 inline-flex rounded-lg bg-gradient-to-r from-violet to-electric px-4 py-2 text-sm font-medium text-white"
@@ -37,9 +41,27 @@ function NotFoundComponent() {
   );
 }
 
+function useRequestId() {
+  const [requestId] = useState(() => {
+    try { return globalThis.crypto.randomUUID(); } catch { return `cfd-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`; }
+  });
+  return requestId;
+}
+
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
-  console.error(error);
   const router = useRouter();
+  const requestId = useRequestId();
+  useEffect(() => {
+    console.error("[CodeForge] client route error", { requestId, error });
+    void reportClientIncident({ data: {
+      requestId,
+      route: typeof window === "undefined" ? "/" : window.location.pathname,
+      name: error instanceof Error ? error.name : "UnknownError",
+      message: error instanceof Error ? error.message : "Unknown client error",
+      stack: error instanceof Error ? error.stack ?? "" : "",
+      userAgent: typeof navigator === "undefined" ? "" : navigator.userAgent,
+    }}).catch(() => undefined);
+  }, [error, requestId]);
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="glass max-w-md rounded-2xl p-8 text-center">
@@ -47,6 +69,10 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         <p className="mt-2 text-sm text-muted-foreground">
           An unexpected error occurred. Please try again.
         </p>
+        <div className="mt-4 space-y-1 text-xs text-muted-foreground">
+          <p>Error Code: CFD-CLIENT-500</p>
+          <p className="break-all font-mono">Request ID: {requestId}</p>
+        </div>
         <div className="mt-6 flex justify-center gap-2">
           <button
             onClick={() => {

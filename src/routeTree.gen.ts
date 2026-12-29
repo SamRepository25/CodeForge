@@ -26,6 +26,7 @@ import { Route as ResumeAccessRouteImport } from './routes/resume-access'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedAdminDiagnosticsRouteImport } from './routes/_authenticated/admin.diagnostics'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as BlogsSlugRouteImport } from './routes/blogs_.$slug'
 import { Route as AuthenticatedDashboardNewRouteImport } from './routes/_authenticated/dashboard.new'
@@ -115,6 +116,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminDiagnosticsRoute = AuthenticatedAdminDiagnosticsRouteImport.update({
+  id: '/admin/diagnostics',
+  path: '/admin/diagnostics',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -155,6 +161,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/admin/diagnostics': typeof AuthenticatedAdminDiagnosticsRoute
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/blogs/$slug': typeof BlogsSlugRoute
   '/dashboard/new': typeof AuthenticatedDashboardNewRoute
@@ -177,6 +184,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/admin/diagnostics': typeof AuthenticatedAdminDiagnosticsRoute
   '/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/blogs/$slug': typeof BlogsSlugRoute
   '/dashboard/new': typeof AuthenticatedDashboardNewRoute
@@ -201,6 +209,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/admin/diagnostics': typeof AuthenticatedAdminDiagnosticsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRouteWithChildren
   '/blogs_/$slug': typeof BlogsSlugRoute
   '/_authenticated/dashboard/new': typeof AuthenticatedDashboardNewRoute
@@ -225,6 +234,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/thank-you'
     | '/admin'
+    | '/admin/diagnostics'
     | '/dashboard'
     | '/blogs/$slug'
     | '/dashboard/new'
@@ -247,6 +257,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/thank-you'
     | '/admin'
+    | '/admin/diagnostics'
     | '/dashboard'
     | '/blogs/$slug'
     | '/dashboard/new'
@@ -270,6 +281,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/thank-you'
     | '/_authenticated/admin'
+    | '/_authenticated/admin/diagnostics'
     | '/_authenticated/dashboard'
     | '/blogs_/$slug'
     | '/_authenticated/dashboard/new'
@@ -410,6 +422,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ThankYouRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/diagnostics': {
+      id: '/_authenticated/admin/diagnostics'
+      path: '/admin/diagnostics'
+      fullPath: '/admin/diagnostics'
+      preLoaderRoute: typeof AuthenticatedAdminDiagnosticsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin': {
       id: '/_authenticated/admin'
       path: '/admin'
@@ -466,11 +485,13 @@ const AuthenticatedDashboardRouteWithChildren =
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedAdminDiagnosticsRoute: typeof AuthenticatedAdminDiagnosticsRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRouteWithChildren
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedAdminDiagnosticsRoute: AuthenticatedAdminDiagnosticsRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRouteWithChildren,
 }
 

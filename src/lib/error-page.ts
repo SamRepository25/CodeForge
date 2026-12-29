@@ -36,12 +36,51 @@ function renderStatusPage({
 </html>`;
 }
 
-export function renderErrorPage() {
-  return renderStatusPage({
-    title: "500 — Something went wrong | CodeForge",
-    heading: "500 — Something went wrong",
-    message: "An unexpected error occurred on our end. Please try again in a little while.",
-  });
+export function renderErrorPage({
+  requestId,
+  errorCode,
+}: {
+  requestId: string;
+  errorCode: string;
+}) {
+  const safeRequestId = requestId.replace(/[^a-zA-Z0-9-]/g, "").slice(0, 64);
+  const safeErrorCode = errorCode.replace(/[^a-zA-Z0-9-]/g, "").slice(0, 64);
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#080b08" />
+    <title>500 — Something went wrong | CodeForgeDev</title>
+    <style>
+      :root { color-scheme: dark; font: 15px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #080b08; color: #e9eee7; }
+      * { box-sizing: border-box; }
+      body { display: grid; min-height: 100vh; min-height: 100svh; place-items: center; margin: 0; padding: 24px; background: radial-gradient(ellipse at 50% 15%, rgba(117,237,112,.07), transparent 55%), #080b08; }
+      main { width: 100%; max-width: 640px; padding: clamp(30px, 6vw, 54px) clamp(20px, 5vw, 44px); border: 1px solid rgba(190,214,184,.15); border-radius: 22px; background: rgba(10,16,11,.82); box-shadow: 0 24px 80px rgba(0,0,0,.32); text-align: center; }
+      .brand { color: #b7fc78; font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+      h1 { margin: 22px 0 12px; font-size: clamp(28px, 6vw, 38px); line-height: 1.2; letter-spacing: -.04em; }
+      p { margin: 0; color: #a8b2a5; }
+      .diagnostics { display: grid; gap: 10px; margin: 26px auto 0; padding: 16px; max-width: 420px; border: 1px solid rgba(190,214,184,.12); border-radius: 12px; background: rgba(255,255,255,.025); text-align: left; }
+      .diagnostics span { display: block; margin-bottom: 3px; color: #829080; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+      .diagnostics strong { display: block; overflow-wrap: anywhere; color: #dce8d8; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+      a { display: inline-flex; margin-top: 26px; padding: 11px 18px; border: 1px solid rgba(117,237,112,.3); border-radius: 10px; background: rgba(96,255,95,.09); color: #d5f4cc; font-weight: 650; text-decoration: none; }
+      a:hover { background: rgba(96,255,95,.15); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="brand">CodeForgeDev</div>
+      <h1>500 — Something went wrong</h1>
+      <p>An unexpected error occurred. Please try again in a little while.</p>
+      <section class="diagnostics" aria-label="Error reference">
+        <div><span>Error Code</span><strong>${safeErrorCode}</strong></div>
+        <div><span>Request ID</span><strong>${safeRequestId}</strong></div>
+      </section>
+      <a href="/">Go to homepage</a>
+    </main>
+  </body>
+</html>`;
 }
 
 export function renderMaintenancePage() {

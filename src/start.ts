@@ -1,4 +1,6 @@
 import { createStart, createMiddleware } from "@tanstack/react-start";
+import { randomUUID } from "node:crypto";
+import { recordServerIncident } from "@/lib/error-diagnostics.functions";
 
 import { renderErrorPage, renderMaintenancePage } from "./lib/error-page";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
@@ -44,17 +46,44 @@ const maintenanceMiddleware = createMiddleware().server(async ({ next, request }
   return next();
 });
 
-const errorMiddleware = createMiddleware().server(async ({ next }) => {
+const errorMiddleware = createMiddleware().server(async ({ next, request }) => {
   try {
     return await next();
   } catch (error) {
     if (error != null && typeof error === "object" && "statusCode" in error) {
       throw error;
     }
-    console.error(error);
-    return new Response(renderErrorPage(), {
+    const requestId = randomUUID();
+    const errorCode = "CFD-SERVER-500";
+    const route = new URL(request.url).pathname;
+    console.error("[CodeForge] request middleware failure", {
+      requestId,
+      errorCode,
+      route,
+      method: request.method,
+      errorName: error instanceof Error ? error.name : "UnknownError",
+      errorMessage: error instanceof Error ? error.message.slice(0, 500) : "Unknown server error",
+    });
+    await recordServerIncident({
+      requestId,
+      errorCode,
       status: 500,
-      headers: { "content-type": "text/html; charset=utf-8" },
+      route,
+      method: request.method,
+      summary: "Request middleware failure.",
+      details: {
+        errorName: error instanceof Error ? error.name : "UnknownError",
+        errorMessage: error instanceof Error ? error.message.slice(0, 500) : "Unknown server error",
+        stack: error instanceof Error ? error.stack?.slice(0, 8000) : undefined,
+      },
+    });
+    return new Response(renderErrorPage({ requestId, errorCode }), {
+      status: 500,
+      headers: {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-store",
+        "x-request-id": requestId,
+      },
     });
   }
 });
