@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
+import { redirect } from "@tanstack/react-router";
 import { AlertTriangle, ArrowLeft, Search, ShieldCheck } from "lucide-react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,6 +10,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/_authenticated/admin/diagnostics")({
+  ssr: false,
+  beforeLoad: async () => {
+    const { data: userData, error } = await supabase.auth.getUser();
+    if (error || !userData.user) throw redirect({ to: "/auth" });
+    const { data: roles, error: roleError } = await supabase
+      .from("user_roles").select("role").eq("user_id", userData.user.id);
+    if (roleError || !(roles ?? []).some((role) => role.role === "admin")) {
+      throw redirect({ to: "/admin" });
+    }
+    const { data: aal, error: aalError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aalError || aal?.currentLevel !== "aal2") throw redirect({ to: "/mfa-verify" });
+  },
   head: () => ({
     meta: [
       { title: "Error Diagnostics — CodeForgeDev" },
